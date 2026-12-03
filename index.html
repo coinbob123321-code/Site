@@ -446,6 +446,19 @@ body{
 
 <script>
 // ============================================================
+//  ВАШИ КАРТИНКИ — ВСТАВЬТЕ СЮДА ПРЯМЫЕ ССЫЛКИ
+// ============================================================
+// Я заменил ссылки на вашу картинку (фиолетовый кейс).
+// Если у вас будет 4 разных картинки, просто замените ссылки ниже.
+
+const CASE_IMAGES = {
+  chest1: 'https://cdn4.telesco.pe/file/s1E4qWc16MveFQ7PUoYNxv5rFTwAuOu64YX4FtkX37wlNoyVai5pv2GpK2CSgzXoBsPupbJNWSoI8q_w16CPCXofeC9OI9xOjAn74oSVNtE7e4wbQrKvqVs9HO5aJtDuwiEdon2-p7QN-Wo-Dt22EKWs2tPwmrCQ_ItkyOlAy9qhPEeJUX-xNTewciRIvv1cyaTT3mwP1TMwNnPWTfODOPM9w_vf7hkN7ykU42ho4GGXe9H1bIJNxRCyrpJDOYEwnbcRKTwxWEs4Rx8n6eT_MDCIYT1lp0B51bIMJPFE_B53hdnYwnbk37JqlOyajk6uNTqFjClzbWoZrQb9mJQWLg.jpg',
+  chest2: 'https://cdn4.telesco.pe/file/s1E4qWc16MveFQ7PUoYNxv5rFTwAuOu64YX4FtkX37wlNoyVai5pv2GpK2CSgzXoBsPupbJNWSoI8q_w16CPCXofeC9OI9xOjAn74oSVNtE7e4wbQrKvqVs9HO5aJtDuwiEdon2-p7QN-Wo-Dt22EKWs2tPwmrCQ_ItkyOlAy9qhPEeJUX-xNTewciRIvv1cyaTT3mwP1TMwNnPWTfODOPM9w_vf7hkN7ykU42ho4GGXe9H1bIJNxRCyrpJDOYEwnbcRKTwxWEs4Rx8n6eT_MDCIYT1lp0B51bIMJPFE_B53hdnYwnbk37JqlOyajk6uNTqFjClzbWoZrQb9mJQWLg.jpg',
+  chest3: 'https://cdn4.telesco.pe/file/s1E4qWc16MveFQ7PUoYNxv5rFTwAuOu64YX4FtkX37wlNoyVai5pv2GpK2CSgzXoBsPupbJNWSoI8q_w16CPCXofeC9OI9xOjAn74oSVNtE7e4wbQrKvqVs9HO5aJtDuwiEdon2-p7QN-Wo-Dt22EKWs2tPwmrCQ_ItkyOlAy9qhPEeJUX-xNTewciRIvv1cyaTT3mwP1TMwNnPWTfODOPM9w_vf7hkN7ykU42ho4GGXe9H1bIJNxRCyrpJDOYEwnbcRKTwxWEs4Rx8n6eT_MDCIYT1lp0B51bIMJPFE_B53hdnYwnbk37JqlOyajk6uNTqFjClzbWoZrQb9mJQWLg.jpg',
+  chest4: 'https://cdn4.telesco.pe/file/s1E4qWc16MveFQ7PUoYNxv5rFTwAuOu64YX4FtkX37wlNoyVai5pv2GpK2CSgzXoBsPupbJNWSoI8q_w16CPCXofeC9OI9xOjAn74oSVNtE7e4wbQrKvqVs9HO5aJtDuwiEdon2-p7QN-Wo-Dt22EKWs2tPwmrCQ_ItkyOlAy9qhPEeJUX-xNTewciRIvv1cyaTT3mwP1TMwNnPWTfODOPM9w_vf7hkN7ykU42ho4GGXe9H1bIJNxRCyrpJDOYEwnbcRKTwxWEs4Rx8n6eT_MDCIYT1lp0B51bIMJPFE_B53hdnYwnbk37JqlOyajk6uNTqFjClzbWoZrQb9mJQWLg.jpg',
+};
+
+// ============================================================
 //  КОНФИГ
 // ============================================================
 const ADMIN_ID = 8263464763;
@@ -465,12 +478,12 @@ const ME = {
 const REF_LINK = `https://t.me/${tg?.initDataUnsafe?.bot?.username || 'neon_cases_bot'}?start=ref_${ME.id}`;
 
 // ============================================================
-//  КЕЙСЫ — 3D изображения
+//  КЕЙСЫ
 // ============================================================
 const CASES = [
   {
     id: 'free', name: 'STARTER', price: 0, rarity: 'common',
-    image: 'https://cdn3d.iconscout.com/3d/premium/thumb/treasure-box-3d-icon-download-in-png-blend-fbx-gltf-file-formats--chest-loot-container-game-items-pack-graphics-5695262.png',
+    image: CASE_IMAGES.chest1,
     drops: [
       { icon:'⭐', name:'1 Звезда',  rarity:'common', value:1,   chance:55 },
       { icon:'⭐', name:'2 Звезды',  rarity:'common', value:2,   chance:25 },
@@ -481,7 +494,7 @@ const CASES = [
   },
   {
     id: 'cyber', name: 'CYBER BOX', price: 100, rarity: 'rare',
-    image: 'https://cdn3d.iconscout.com/3d/premium/thumb/treasure-box-3d-icon-download-in-png-blend-fbx-gltf-file-formats--chest-loot-container-game-items-pack-graphics-5695260.png',
+    image: CASE_IMAGES.chest2,
     drops: [
       { icon:'⭐', name:'10 Звёзд',   rarity:'common', value:10,   chance:40 },
       { icon:'⭐', name:'30 Звёзд',   rarity:'common', value:30,   chance:25 },
@@ -493,7 +506,7 @@ const CASES = [
   },
   {
     id: 'plasma', name: 'PLASMA', price: 300, rarity: 'epic',
-    image: 'https://cdn3d.iconscout.com/3d/premium/thumb/treasure-box-3d-icon-download-in-png-blend-fbx-gltf-file-formats--chest-loot-container-game-items-pack-graphics-5695261.png',
+    image: CASE_IMAGES.chest3,
     drops: [
       { icon:'⭐', name:'30 Звёзд',   rarity:'common', value:30,   chance:38 },
       { icon:'⭐', name:'80 Звёзд',   rarity:'common', value:80,   chance:25 },
@@ -505,7 +518,7 @@ const CASES = [
   },
   {
     id: 'genesis', name: 'GENESIS', price: 1000, rarity: 'legend',
-    image: 'https://cdn3d.iconscout.com/3d/premium/thumb/treasure-box-3d-icon-download-in-png-blend-fbx-gltf-file-formats--chest-loot-container-game-items-pack-graphics-5695259.png',
+    image: CASE_IMAGES.chest4,
     drops: [
       { icon:'⭐', name:'100 Звёзд',  rarity:'common', value:100,  chance:35 },
       { icon:'⭐', name:'300 Звёзд',  rarity:'common', value:300,  chance:25 },
@@ -629,8 +642,13 @@ function renderCases() {
     card.className = 'case-main-card';
     card.onclick = () => openCasePreview(c.id);
 
+    const fallback = `<div style="font-size:56px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.6))">📦</div>`;
+    
     card.innerHTML = `
-      <div class="case-image"><img src="${c.image}" alt="${c.name}" onerror="this.style.display='none'"></div>
+      <div class="case-image">
+        <img src="${c.image}" alt="${c.name}" 
+             onerror="this.style.display='none';this.parentElement.innerHTML='${fallback.replace(/'/g, "\\'")}'">
+      </div>
       <div class="case-name">${c.name}</div>
       <div class="case-price">${c.price === 0 ? 'FREE' : c.price + ' ⭐'}</div>
       <div class="open-action-btn">ОТКРЫТЬ</div>
