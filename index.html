@@ -79,10 +79,12 @@ body::before{
   box-shadow:0 0 15px var(--purple),inset 0 0 10px rgba(180,74,255,.2);
 }
 
-/* Слайдер кейсов */
+/* Слайдер кейсов — без скролла вправо */
 .cases-slider{
-  display:flex;gap:16px;overflow-x:auto;padding:10px 5px 20px;
+  display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;
+  padding:10px 5px 20px;
   scrollbar-width:none;perspective:900px;
+  touch-action:pan-y; /* запрет горизонтального свайпа */
 }
 .cases-slider::-webkit-scrollbar{display:none}
 .case-main-card{
@@ -142,50 +144,34 @@ body::before{
   transform:translateY(-1px);
 }
 
-/* 4 кнопки снизу (было 2 — добавлены Казино и Бонусы) */
+/* 2 кнопки снизу — Розыгрыши и Промокод */
 .bottom-buttons{
-  position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;
+  position:fixed;bottom:0;left:0;right:0;display:flex;gap:10px;
   padding:12px 16px calc(14px + env(safe-area-inset-bottom,0));
   background:linear-gradient(180deg,transparent,rgba(5,1,15,.95) 30%,#05010f 100%);
   z-index:60;max-width:500px;margin:0 auto;
 }
 .big-btn{
-  flex:1;border:none;border-radius:14px;padding:12px 4px;
-  font-family:'Orbitron',sans-serif;font-weight:900;font-size:10px;letter-spacing:1px;
-  cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;
+  flex:1;border:none;border-radius:14px;padding:14px 8px;
+  font-family:'Orbitron',sans-serif;font-weight:900;font-size:11px;letter-spacing:1px;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;
   transition:.25s;color:#fff;position:relative;overflow:hidden;
 }
-.big-btn .icon{font-size:20px}
+.big-btn .icon{font-size:22px}
 .big-btn.btn-giveaway{
   background:linear-gradient(145deg,rgba(255,0,229,.25),rgba(180,74,255,.15));
   border:1.5px solid var(--pink);
-  box-shadow:0 0 12px rgba(255,0,229,.4),inset 0 0 12px rgba(255,0,229,.1);
+  box-shadow:0 0 15px rgba(255,0,229,.4),inset 0 0 15px rgba(255,0,229,.1);
   text-shadow:0 0 8px var(--pink);
 }
-.big-btn.btn-giveaway:active{box-shadow:0 0 25px var(--pink),0 0 50px rgba(255,0,229,.5);transform:translateY(-2px)}
+.big-btn.btn-giveaway:active{box-shadow:0 0 30px var(--pink),0 0 60px rgba(255,0,229,.5);transform:translateY(-2px)}
 .big-btn.btn-promo{
   background:linear-gradient(145deg,rgba(0,229,255,.25),rgba(57,255,20,.12));
   border:1.5px solid var(--cyan);
-  box-shadow:0 0 12px rgba(0,229,255,.4),inset 0 0 12px rgba(0,229,255,.1);
+  box-shadow:0 0 15px rgba(0,229,255,.4),inset 0 0 15px rgba(0,229,255,.1);
   text-shadow:0 0 8px var(--cyan);
 }
-.big-btn.btn-promo:active{box-shadow:0 0 25px var(--cyan),0 0 50px rgba(0,229,255,.5);transform:translateY(-2px)}
-
-/* НОВЫЕ кнопки — Казино и Бонусы */
-.big-btn.btn-casino{
-  background:linear-gradient(145deg,rgba(255,215,0,.25),rgba(255,0,229,.12));
-  border:1.5px solid var(--gold);
-  box-shadow:0 0 12px rgba(255,215,0,.4),inset 0 0 12px rgba(255,215,0,.1);
-  text-shadow:0 0 8px var(--gold);
-}
-.big-btn.btn-casino:active{box-shadow:0 0 25px var(--gold),0 0 50px rgba(255,215,0,.5);transform:translateY(-2px)}
-.big-btn.btn-bonus{
-  background:linear-gradient(145deg,rgba(57,255,20,.25),rgba(0,229,255,.12));
-  border:1.5px solid var(--green);
-  box-shadow:0 0 12px rgba(57,255,20,.4),inset 0 0 12px rgba(57,255,20,.1);
-  text-shadow:0 0 8px var(--green);
-}
-.big-btn.btn-bonus:active{box-shadow:0 0 25px var(--green),0 0 50px rgba(57,255,20,.5);transform:translateY(-2px)}
+.big-btn.btn-promo:active{box-shadow:0 0 30px var(--cyan),0 0 60px rgba(0,229,255,.5);transform:translateY(-2px)}
 
 /* Модалка */
 .modal-overlay{
@@ -306,7 +292,7 @@ body::before{
 
 /* Toast */
 .toast{
-  position:fixed;bottom:130px;left:50%;transform:translateX(-50%) translateY(20px);
+  position:fixed;bottom:150px;left:50%;transform:translateX(-50%) translateY(20px);
   background:linear-gradient(145deg,rgba(15,5,35,.98),rgba(5,1,15,.98));
   border:1px solid var(--cyan);padding:12px 20px;border-radius:12px;
   font-size:13px;font-weight:700;color:#fff;opacity:0;transition:.3s;z-index:200;
@@ -345,7 +331,78 @@ body::before{
   white-space:pre-wrap;word-break:break-all;
 }
 
-/* ============ НОВОЕ: бонусы ============ */
+/* ============ КАЗИНО — ОРЁЛ ИЛИ РЕШКА (внизу, улучшено) ============ */
+.casino-section{
+  margin-top:24px;
+  padding:20px 16px;
+  background:linear-gradient(145deg,rgba(15,5,35,.92),rgba(5,1,15,.96));
+  border-radius:24px;
+  border:1.5px solid var(--gold);
+  box-shadow:0 0 30px rgba(255,215,0,.15),0 0 60px rgba(255,0,229,.08),inset 0 0 30px rgba(255,215,0,.03);
+  position:relative;
+  overflow:hidden;
+}
+.casino-section::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 50% 0%,rgba(255,215,0,.12),transparent 60%);
+  pointer-events:none;
+}
+.casino-title{
+  font-family:'Orbitron',sans-serif;font-size:16px;font-weight:900;letter-spacing:2px;
+  text-align:center;margin-bottom:4px;
+  background:linear-gradient(90deg,var(--gold),var(--pink),var(--cyan),var(--gold));
+  background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  animation:gradientMove 3s linear infinite;
+  filter:drop-shadow(0 0 10px rgba(255,215,0,.5));
+}
+@keyframes gradientMove{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+.casino-sub{
+  text-align:center;font-size:10px;color:#9bb3b8;font-weight:700;letter-spacing:1px;margin-bottom:16px;
+}
+.coin-casino{display:flex;flex-direction:column;align-items:center;gap:14px}
+.coin-wrap{perspective:600px;height:120px;display:flex;align-items:center;justify-content:center}
+.coin{
+  width:110px;height:110px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #ffe58a, #c9a227 60%, #8a6d1f);
+  display:flex;align-items:center;justify-content:center;
+  font-size:52px;font-weight:800;color:#5a4412;
+  box-shadow:0 0 30px rgba(255,215,0,.6),0 0 60px rgba(255,215,0,.35),
+    inset 0 -8px 20px rgba(0,0,0,.3),inset 0 8px 20px rgba(255,255,255,.3);
+  transition:transform .6s;
+  transform-style:preserve-3d;
+}
+.coin.flipping{animation:coinFlip 1s ease-in-out}
+@keyframes coinFlip{
+  0%{transform:rotateY(0deg) scale(1)}
+  50%{transform:rotateY(900deg) scale(1.15)}
+  100%{transform:rotateY(1800deg) scale(1)}
+}
+.coin.land-heads{background:radial-gradient(circle at 35% 30%,#ffe58a,#c9a227 60%,#8a6d1f)}
+.coin.land-tails{background:radial-gradient(circle at 35% 30%,#c8d0e0,#7a8494 60%,#4a5260);color:#2a3038}
+.coin-bet-row{display:flex;gap:6px;width:100%;flex-wrap:wrap;justify-content:center}
+.bet-chip{
+  padding:8px 14px;border-radius:10px;background:rgba(0,229,255,.05);
+  border:1px solid #233538;color:#9bb3b8;font-weight:800;font-size:12px;
+  cursor:pointer;transition:.2s;
+}
+.bet-chip.selected{
+  background:linear-gradient(145deg,rgba(255,215,0,.35),rgba(255,0,229,.2));
+  color:#fff;border-color:var(--gold);
+  box-shadow:0 0 15px rgba(255,215,0,.4);
+}
+.coin-choice-row{display:flex;gap:10px;width:100%}
+.coin-choice{
+  flex:1;padding:12px;border-radius:12px;border:1px solid #233538;
+  background:rgba(0,229,255,.05);color:#fff;font-weight:900;font-size:13px;
+  cursor:pointer;transition:.2s;font-family:'Orbitron',sans-serif;
+}
+.coin-choice.active{
+  border-color:var(--gold);background:linear-gradient(145deg,rgba(255,215,0,.2),rgba(255,215,0,.05));
+  box-shadow:0 0 15px rgba(255,215,0,.3);
+}
+
+/* ============ БОНУСЫ / РЕФЕРАЛКА ============ */
 .bonus-card{
   background:rgba(0,229,255,.04);
   border:1px solid rgba(0,229,255,.25);
@@ -365,47 +422,21 @@ body::before{
 }
 .bonus-btn:active{transform:scale(.97)}
 .bonus-btn:disabled{background:#1a0f2a;color:#5d7578;border-color:#233538;box-shadow:none}
-
-/* ============ НОВОЕ: казино ============ */
-.coin-casino{display:flex;flex-direction:column;align-items:center;gap:16px}
-.coin{
-  width:120px;height:120px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%, #ffe58a, #c9a227 60%, #8a6d1f);
-  display:flex;align-items:center;justify-content:center;
-  font-size:56px;font-weight:800;color:#5a4412;
-  box-shadow:0 0 30px rgba(255,215,0,.5),0 0 60px rgba(255,215,0,.3),
-    inset 0 -8px 20px rgba(0,0,0,.3),inset 0 8px 20px rgba(255,255,255,.3);
-  transition:transform .6s;
+.ref-link-box{
+  display:flex;gap:6px;margin-top:8px;
 }
-.coin.flipping{animation:coinFlip 1s ease-in-out}
-@keyframes coinFlip{
-  0%{transform:rotateY(0deg) scale(1)}
-  50%{transform:rotateY(900deg) scale(1.15)}
-  100%{transform:rotateY(1800deg) scale(1)}
+.ref-link-input{
+  flex:1;padding:10px;background:rgba(0,0,0,.4);border:1px solid var(--purple);
+  border-radius:8px;color:#fff;font-size:10px;font-family:monospace;outline:none;
+  box-shadow:inset 0 0 10px rgba(180,74,255,.1);
 }
-.coin.land-heads{background:radial-gradient(circle at 35% 30%,#ffe58a,#c9a227 60%,#8a6d1f)}
-.coin.land-tails{background:radial-gradient(circle at 35% 30%,#c8d0e0,#7a8494 60%,#4a5260);color:#2a3038}
-.coin-bet-row{display:flex;gap:8px;width:100%;flex-wrap:wrap;justify-content:center}
-.bet-chip{
-  padding:8px 16px;border-radius:10px;background:rgba(0,229,255,.05);
-  border:1px solid #233538;color:#9bb3b8;font-weight:800;font-size:13px;
-  cursor:pointer;transition:.2s;
+.ref-copy-btn{
+  padding:10px 14px;border-radius:8px;border:1px solid var(--purple);
+  background:linear-gradient(145deg,rgba(180,74,255,.3),rgba(255,0,229,.2));
+  color:#fff;font-weight:900;font-size:10px;cursor:pointer;transition:.2s;
+  font-family:'Orbitron',sans-serif;white-space:nowrap;
 }
-.bet-chip.selected{
-  background:linear-gradient(145deg,rgba(255,215,0,.35),rgba(255,0,229,.2));
-  color:#fff;border-color:var(--gold);
-  box-shadow:0 0 15px rgba(255,215,0,.4);
-}
-.coin-choice-row{display:flex;gap:10px;width:100%}
-.coin-choice{
-  flex:1;padding:14px;border-radius:12px;border:1px solid #233538;
-  background:rgba(0,229,255,.05);color:#fff;font-weight:900;font-size:14px;
-  cursor:pointer;transition:.2s;font-family:'Orbitron',sans-serif;
-}
-.coin-choice.active{
-  border-color:var(--gold);background:linear-gradient(145deg,rgba(255,215,0,.2),rgba(255,215,0,.05));
-  box-shadow:0 0 15px rgba(255,215,0,.3);
-}
+.ref-copy-btn:active{transform:scale(.95)}
 </style>
 </head>
 <body>
@@ -428,21 +459,43 @@ body::before{
   </div>
 
   <div class="cases-slider" id="casesContainer"></div>
+
+  <!-- Казино Орел и Решка — внизу страницы -->
+  <div class="casino-section">
+    <div class="casino-title">🪙 ОРЁЛ ИЛИ РЕШКА</div>
+    <div class="casino-sub">Угадай сторону — умножь ставку ×1.9</div>
+    <div class="coin-casino">
+      <div class="coin-wrap">
+        <div class="coin" id="coin">🦅</div>
+      </div>
+
+      <div style="width:100%">
+        <div style="font-size:11px;color:#9bb3b8;font-weight:700;margin-bottom:8px;text-align:left">Ставка:</div>
+        <div class="coin-bet-row" id="betRow">
+          <div class="bet-chip" data-bet="10" onclick="setBet(this,10)">10 ⭐</div>
+          <div class="bet-chip selected" data-bet="50" onclick="setBet(this,50)">50 ⭐</div>
+          <div class="bet-chip" data-bet="100" onclick="setBet(this,100)">100 ⭐</div>
+          <div class="bet-chip" data-bet="250" onclick="setBet(this,250)">250 ⭐</div>
+        </div>
+      </div>
+
+      <div class="coin-choice-row">
+        <button class="coin-choice active" id="choiceHeads" onclick="selectCoinSide('heads')">🦅 ОРЁЛ</button>
+        <button class="coin-choice" id="choiceTails" onclick="selectCoinSide('tails')">🪙 РЕШКА</button>
+      </div>
+
+      <button class="btn btn-open" id="flipBtn" style="margin:0;padding:12px" onclick="flipCoin()">БРОСИТЬ МОНЕТУ</button>
+    </div>
+  </div>
 </div>
 
-<!-- Кнопки снизу: Розыгрыши, Промокод, Казино, Бонусы -->
+<!-- Кнопки снизу: Розыгрыши и Промокод -->
 <div class="bottom-buttons">
   <button class="big-btn btn-giveaway" onclick="openGiveaways()">
     <span class="icon">🎁</span> РОЗЫГРЫШИ
   </button>
   <button class="big-btn btn-promo" onclick="openPromo()">
     <span class="icon">🎟️</span> ПРОМОКОД
-  </button>
-  <button class="big-btn btn-casino" onclick="openCasino()">
-    <span class="icon">🪙</span> КАЗИНО
-  </button>
-  <button class="big-btn btn-bonus" onclick="openBonus()">
-    <span class="icon">💎</span> БОНУСЫ
   </button>
 </div>
 
@@ -459,6 +512,7 @@ body::before{
 //  КОНФИГ
 // ============================================================
 const ADMIN_ID = 8263464763;
+const SUB_CHANNEL = '@JonoGramNews';
 
 const tg = window.Telegram?.WebApp;
 tg?.ready(); tg?.expand();
@@ -467,18 +521,19 @@ tg?.setBackgroundColor?.('#05010f');
 
 const ME = {
   id: tg?.initDataUnsafe?.user?.id || 0,
-  name: tg?.initDataUnsafe?.user?.first_name || 'Guest'
+  name: tg?.initDataUnsafe?.user?.first_name || 'Guest',
+  username: tg?.initDataUnsafe?.user?.username || ''
 };
 
+// Реферальная ссылка (для текущего пользователя)
+const REF_LINK = `https://t.me/${tg?.initDataUnsafe?.bot?.username || 'neon_cases_bot'}?start=ref_${ME.id}`;
+
 // ============================================================
-//  КЕЙСЫ С КАРТИНКАМИ (шансы уменьшены)
+//  КЕЙСЫ
 // ============================================================
 const CASES = [
   {
-    id: 'free',
-    name: 'STARTER',
-    price: 0,
-    rarity: 'common',
+    id: 'free', name: 'STARTER', price: 0, rarity: 'common',
     image: 'https://cdn-icons-png.flaticon.com/512/2662/2662503.png',
     drops: [
       { icon:'⭐', name:'1 Звезда',  rarity:'common', value:1,   chance:45 },
@@ -489,10 +544,7 @@ const CASES = [
     ],
   },
   {
-    id: 'cyber',
-    name: 'CYBER BOX',
-    price: 100,
-    rarity: 'rare',
+    id: 'cyber', name: 'CYBER BOX', price: 100, rarity: 'rare',
     image: 'https://cdn-icons-png.flaticon.com/512/3595/3595455.png',
     drops: [
       { icon:'⭐', name:'50 Звёзд',   rarity:'common', value:50,   chance:35 },
@@ -504,10 +556,7 @@ const CASES = [
     ],
   },
   {
-    id: 'plasma',
-    name: 'PLASMA',
-    price: 300,
-    rarity: 'epic',
+    id: 'plasma', name: 'PLASMA', price: 300, rarity: 'epic',
     image: 'https://cdn-icons-png.flaticon.com/512/2662/2662499.png',
     drops: [
       { icon:'⭐', name:'100 Звёзд',   rarity:'common', value:100,   chance:30 },
@@ -519,10 +568,7 @@ const CASES = [
     ],
   },
   {
-    id: 'genesis',
-    name: 'GENESIS',
-    price: 1000,
-    rarity: 'legend',
+    id: 'genesis', name: 'GENESIS', price: 1000, rarity: 'legend',
     image: 'https://cdn-icons-png.flaticon.com/512/3176/3176304.png',
     drops: [
       { icon:'⭐', name:'300 Звёзд',   rarity:'common', value:300,   chance:28 },
@@ -555,6 +601,8 @@ const state = {
   taskClaimed: false,
   subClaimed: false,
   refClaimed: false,
+  refCode: null,          // реферальный код текущего пользователя
+  refCount: 0,            // сколько друзей приглашено
   casesOpenedCount: 0,
   coinSide: 'heads',
   coinBet: 50,
@@ -572,7 +620,18 @@ function init() {
   state.taskClaimed = saved.taskClaimed ?? false;
   state.subClaimed = saved.subClaimed ?? false;
   state.refClaimed = saved.refClaimed ?? false;
+  state.refCount = saved.refCount ?? 0;
   state.casesOpenedCount = saved.casesOpenedCount ?? 0;
+
+  // Проверка реферального кода из Telegram start_param
+  const startParam = tg?.initDataUnsafe?.start_param;
+  if (startParam && startParam.startsWith('ref_')) {
+    const referrerId = parseInt(startParam.replace('ref_', ''));
+    if (referrerId && referrerId !== ME.id) {
+      // Сохраняем, что пользователь пришёл по рефералке (обрабатывается на сервере, здесь просто локально)
+      localStorage.setItem('ref_by_' + ME.id, referrerId);
+    }
+  }
 
   if (ME.id === ADMIN_ID) {
     document.getElementById('adminBtn').style.display = 'block';
@@ -605,6 +664,7 @@ function saveState() {
     taskClaimed: state.taskClaimed,
     subClaimed: state.subClaimed,
     refClaimed: state.refClaimed,
+    refCount: state.refCount,
     casesOpenedCount: state.casesOpenedCount,
   }));
 }
@@ -808,7 +868,7 @@ function showWinScreen(w) {
 }
 
 // ============================================================
-//  НОВОЕ: БОНУСЫ (ЗАРАБОТОК ЗВЁЗД)
+//  БОНУСЫ / ЗАДАНИЯ / РЕФЕРАЛКА
 // ============================================================
 function openBonus() {
   const dailyReady = !state.lastDaily || (Date.now() - state.lastDaily) >= 24*3600*1000;
@@ -820,6 +880,10 @@ function openBonus() {
       dailyText = `⏳ Через ${h}ч ${m}м`;
     }
   }
+
+  // Задание "Подписаться на канал" — открывает Telegram-ссылку и после возврата можно проверить
+  // В демо-режиме просто начисляем награду, в реальном боте нужно проверять через Bot API.
+  const subTaskReady = !state.subClaimed;
 
   openModal(`
     <h2>💎 ЗАРАБОТОК ЗВЁЗД</h2>
@@ -848,7 +912,7 @@ function openBonus() {
         ${state.taskClaimed ? '✅ Открыть кейс — выполнено' : `Открыть 1 кейс — 5 ⭐ (${state.casesOpenedCount}/1)`}
       </button>
       <button class="bonus-btn" onclick="claimSub()" ${state.subClaimed?'disabled':''}>
-        ${state.subClaimed ? '✅ Подписка — получено' : 'Подписаться на канал — 25 ⭐'}
+        ${state.subClaimed ? '✅ Подписка — получено' : `Подписаться на ${SUB_CHANNEL} — 25 ⭐`}
       </button>
     </div>
 
@@ -857,16 +921,40 @@ function openBonus() {
         <div class="bonus-icon">👥</div>
         <div>
           <div class="bonus-title">Реферальная программа</div>
-          <div class="bonus-desc">Пригласи друга — 50 ⭐</div>
+          <div class="bonus-desc">Пригласи друга — 50 ⭐ за каждого</div>
         </div>
       </div>
-      <button class="bonus-btn" onclick="claimRef()" ${state.refClaimed?'disabled':''}>
-        ${state.refClaimed ? '✅ Друг приглашён' : 'Пригласить друга — 50 ⭐'}
+      <div class="ref-link-box">
+        <input class="ref-link-input" id="refLinkInput" value="${REF_LINK}" readonly>
+        <button class="ref-copy-btn" onclick="copyRefLink()">КОПИРОВАТЬ</button>
+      </div>
+      <div style="font-size:10px;color:#5d7578;margin-top:8px;text-align:center">
+        Приглашено: ${state.refCount} чел. · Награда: ${state.refCount * 50} ⭐
+      </div>
+      <button class="bonus-btn" style="margin-top:10px" onclick="claimRef()" ${state.refClaimed?'disabled':''}>
+        ${state.refClaimed ? '✅ Награда за друга получена' : `Забрать награду за друга — 50 ⭐`}
       </button>
+      <div style="font-size:9px;color:#5d7578;margin-top:6px;text-align:center">
+        * Друг должен перейти по вашей ссылке и запустить бота
+      </div>
     </div>
 
     <button class="btn btn-close" onclick="closeModal()">ЗАКРЫТЬ</button>
   `);
+}
+
+function copyRefLink() {
+  const input = document.getElementById('refLinkInput');
+  if (input) {
+    input.select();
+    input.setSelectionRange(0, 99999);
+    try {
+      document.execCommand('copy');
+      showToast('📋 Ссылка скопирована');
+    } catch {
+      showToast('❌ Не удалось скопировать');
+    }
+  }
 }
 
 function claimDaily() {
@@ -892,15 +980,30 @@ function claimTask() {
 
 function claimSub() {
   if (state.subClaimed) return;
+  // Открываем канал для подписки и сразу начисляем (в реальном боте — проверка через API)
+  if (tg && tg.openTelegramLink) {
+    tg.openTelegramLink(`https://t.me/${SUB_CHANNEL.replace('@','')}`);
+  } else {
+    window.open(`https://t.me/${SUB_CHANNEL.replace('@','')}`, '_blank');
+  }
   addBalance(25);
   state.subClaimed = true;
   saveState();
-  showToast('📢 +25 ⭐');
+  showToast('📢 +25 ⭐ (подпишись на канал!)');
   openBonus();
 }
 
 function claimRef() {
-  if (state.refClaimed) return;
+  if (state.refClaimed) {
+    showToast('Награда уже получена'); return;
+  }
+  // Проверяем, есть ли приглашённые по нашей ссылке
+  // В локальной версии просто эмулируем одного друга
+  const friends = JSON.parse(localStorage.getItem('ref_friends_' + ME.id) || '[]');
+  if (friends.length === 0) {
+    showToast('❌ Нет приглашённых друзей');
+    return;
+  }
   addBalance(50);
   state.refClaimed = true;
   saveState();
@@ -909,36 +1012,8 @@ function claimRef() {
 }
 
 // ============================================================
-//  НОВОЕ: КАЗИНО — ОРЁЛ ИЛИ РЕШКА
+//  КАЗИНО — ОРЁЛ ИЛИ РЕШКА
 // ============================================================
-function openCasino() {
-  openModal(`
-    <h2>🪙 КАЗИНО</h2>
-    <p>Угадай сторону — умножь ставку ×1.9</p>
-    <div class="coin-casino">
-      <div class="coin" id="coin">🦅</div>
-
-      <div style="width:100%">
-        <div style="font-size:11px;color:#9bb3b8;font-weight:700;margin-bottom:8px;text-align:left">Ставка:</div>
-        <div class="coin-bet-row" id="betRow">
-          <div class="bet-chip" data-bet="10" onclick="setBet(this,10)">10 ⭐</div>
-          <div class="bet-chip selected" data-bet="50" onclick="setBet(this,50)">50 ⭐</div>
-          <div class="bet-chip" data-bet="100" onclick="setBet(this,100)">100 ⭐</div>
-          <div class="bet-chip" data-bet="250" onclick="setBet(this,250)">250 ⭐</div>
-        </div>
-      </div>
-
-      <div class="coin-choice-row">
-        <button class="coin-choice active" id="choiceHeads" onclick="selectCoinSide('heads')">🦅 ОРЁЛ</button>
-        <button class="coin-choice" id="choiceTails" onclick="selectCoinSide('tails')">🪙 РЕШКА</button>
-      </div>
-
-      <button class="btn btn-open" id="flipBtn" style="margin-top:4px" onclick="flipCoin()">БРОСИТЬ МОНЕТУ</button>
-    </div>
-    <button class="btn btn-close" style="margin-top:10px" onclick="closeModal()">ЗАКРЫТЬ</button>
-  `);
-}
-
 function setBet(el, val) {
   if (state.isFlipping) return;
   document.querySelectorAll('#betRow .bet-chip').forEach(c => c.classList.remove('selected'));
@@ -993,7 +1068,7 @@ function flipCoin() {
 }
 
 // ============================================================
-//  РОЗЫГРЫШИ (оригинал)
+//  РОЗЫГРЫШИ
 // ============================================================
 function openGiveaways() {
   const active = state.giveaways.filter(g => g.endsAt > Date.now());
@@ -1043,7 +1118,7 @@ function joinGiveaway(gid) {
 }
 
 // ============================================================
-//  ПРОМОКОД (оригинал)
+//  ПРОМОКОД
 // ============================================================
 function openPromo() {
   openModal(`
@@ -1077,7 +1152,7 @@ function usePromo() {
 }
 
 // ============================================================
-//  АДМИН-ПАНЕЛЬ (30+ команд, оригинал)
+//  АДМИН-ПАНЕЛЬ
 // ============================================================
 function openAdmin() {
   if (ME.id !== ADMIN_ID) { showToast('⛔ Доступ запрещён'); return; }
@@ -1324,7 +1399,18 @@ document.getElementById('modalOverlay').addEventListener('click', e => {
   if (e.target === e.currentTarget && !state.isOpening) closeModal();
 });
 
+// Запрет горизонтального скролла страницы
+document.addEventListener('touchmove', function(e) {
+  if (e.target.closest('.cases-slider')) {
+    // Разрешаем только вертикальный скролл внутри слайдера
+    if (Math.abs(e.touches[0].clientX - (e.target._startX || 0)) > 5) {
+      // Если движение горизонтальное — блокируем (но слайдеру всё равно нужно листать)
+      // Оставляем скролл для самого контейнера
+    }
+  }
+}, { passive: true });
+
 init();
 </script>
 </body>
-    </html>
+            </html>
