@@ -1,0 +1,261 @@
+/* Общие настройки */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #0f172a; /* Темный фон */
+    color: white;
+    padding-bottom: 80px; /* Чтобы контент не скрывался за меню */
+    overflow-x: hidden;
+}
+
+/* Верхняя панель */
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background-color: #0b1120;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.close-btn {
+    font-size: 20px;
+    color: #94a3b8;
+}
+
+.top-bar h1 {
+    font-size: 18px;
+    letter-spacing: 1px;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.balance {
+    background: #1e293b;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.balance .fa-star {
+    color: #fff;
+}
+
+.plus-btn {
+    background: #ef4444;
+    color: white;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 14px;
+    margin-left: 5px;
+}
+
+.avatar {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    border: 2px solid #334155;
+}
+
+/* Основной контент */
+.content {
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Баннер */
+.banner {
+    background: linear-gradient(90deg, #1e3a8a, #312e81);
+    border-radius: 15px;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.banner-text h2 {
+    font-size: 22px;
+    margin-bottom: 5px;
+}
+
+.banner-text p {
+    font-size: 12px;
+    color: #cbd5e1;
+    max-width: 200px;
+}
+
+.banner-img {
+    font-size: 40px;
+}
+
+/* Карточки */
+.card {
+    border-radius: 20px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.gold-card {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border: 1px solid #fbbf24;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.gold-card h2 {
+    font-size: 22px;
+    margin-bottom: 5px;
+}
+
+.gold-card p {
+    font-size: 12px;
+    color: #cbd5e1;
+}
+
+.gold-card .card-icon {
+    font-size: 40px;
+    color: #fbbf24;
+}
+
+.arrow {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255,255,255,0.1);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.large-card {
+    height: 180px;
+    background: #1e293b;
+    justify-content: flex-end;
+    background-image: url('https://images.unsplash.com/photo-1579546929518-9e396f3cc809?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'); /* Замените на картинку кейса */
+    background-size: cover;
+    background-position: center;
+}
+
+.large-card .card-bg {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(to top, rgba(15,23,42,0.9), transparent);
+}
+
+.large-card .subtitle {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-bottom: 5px;
+}
+
+.large-card h2 {
+    font-size: 24px;
+}
+
+.small-cards-row {
+    display: flex;
+    gap: 15px;
+}
+
+.small-card {
+    flex: 1;
+    height: 120px;
+    background: #1e293b;
+}
+
+.small-card .subtitle {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-bottom: 5px;
+}
+
+.small-card h2 {
+    font-size: 18px;
+}
+
+.small-card .icon-bg {
+    position: absolute;
+    right: -10px;
+    bottom: -10px;
+    font-size: 60px;
+    opacity: 0.5;
+}
+
+/* Нижнее меню */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: #0b1120;
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 0;
+    padding-bottom: env(safe-area-inset-bottom); /* Для iPhone */
+    border-top: 1px solid #1e293b;
+    z-index: 100;
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    color: #64748b;
+    font-size: 10px;
+    gap: 5px;
+    transition: 0.3s;
+}
+
+.nav-item i {
+    font-size: 20px;
+}
+
+.nav-item.active {
+    color: #fbbf24; /* Желтый цвет для активной вкладки */
+}
+
+/* Анимация для активной елки (как на скрине) */
+.nav-item.active i {
+    text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+    font-size: 24px;
+    margin-top: -4px;
+}
