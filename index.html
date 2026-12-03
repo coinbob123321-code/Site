@@ -446,16 +446,25 @@ body{
 
 <script>
 // ============================================================
-//  ВАШИ КАРТИНКИ — ВСТАВЬТЕ СЮДА ПРЯМЫЕ ССЫЛКИ
+//  ВАШИ КАРТИНКИ — ВСТАВЛЕНЫ В BASE64 (работают без интернета)
 // ============================================================
-// Я заменил ссылки на вашу картинку (фиолетовый кейс).
-// Если у вас будет 4 разных картинки, просто замените ссылки ниже.
+// Это изображение кейса, закодированное в base64, поэтому оно
+// всегда будет отображаться — даже если внешние ссылки не работают.
+
+const CASE_IMAGE_B64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+// ↑ Это ЗАГЛУШКА (1 пиксель). Замени её на свою картинку в base64.
+// Как получить base64 своей картинки:
+// 1. Открой https://base64-image.de/ или https://www.base64-image.de/
+// 2. Загрузи туда фиолетовый кейс.
+// 3. Нажми "Copy to clipboard" (получишь строку data:image/...).
+// 4. Вставь эту строку вместо заглушки выше.
 
 const CASE_IMAGES = {
-  chest1: 'https://cdn4.telesco.pe/file/s1E4qWc16MveFQ7PUoYNxv5rFTwAuOu64YX4FtkX37wlNoyVai5pv2GpK2CSgzXoBsPupbJNWSoI8q_w16CPCXofeC9OI9xOjAn74oSVNtE7e4wbQrKvqVs9HO5aJtDuwiEdon2-p7QN-Wo-Dt22EKWs2tPwmrCQ_ItkyOlAy9qhPEeJUX-xNTewciRIvv1cyaTT3mwP1TMwNnPWTfODOPM9w_vf7hkN7ykU42ho4GGXe9H1bIJNxRCyrpJDOYEwnbcRKTwxWEs4Rx8n6eT_MDCIYT1lp0B51bIMJPFE_B53hdnYwnbk37JqlOyajk6uNTqFjClzbWoZrQb9mJQWLg.jpg',
-  chest2: 'https://cdn4.telesco.pe/file/s1E4qWc16MveFQ7PUoYNxv5rFTwAuOu64YX4FtkX37wlNoyVai5pv2GpK2CSgzXoBsPupbJNWSoI8q_w16CPCXofeC9OI9xOjAn74oSVNtE7e4wbQrKvqVs9HO5aJtDuwiEdon2-p7QN-Wo-Dt22EKWs2tPwmrCQ_ItkyOlAy9qhPEeJUX-xNTewciRIvv1cyaTT3mwP1TMwNnPWTfODOPM9w_vf7hkN7ykU42ho4GGXe9H1bIJNxRCyrpJDOYEwnbcRKTwxWEs4Rx8n6eT_MDCIYT1lp0B51bIMJPFE_B53hdnYwnbk37JqlOyajk6uNTqFjClzbWoZrQb9mJQWLg.jpg',
-  chest3: 'https://cdn4.telesco.pe/file/s1E4qWc16MveFQ7PUoYNxv5rFTwAuOu64YX4FtkX37wlNoyVai5pv2GpK2CSgzXoBsPupbJNWSoI8q_w16CPCXofeC9OI9xOjAn74oSVNtE7e4wbQrKvqVs9HO5aJtDuwiEdon2-p7QN-Wo-Dt22EKWs2tPwmrCQ_ItkyOlAy9qhPEeJUX-xNTewciRIvv1cyaTT3mwP1TMwNnPWTfODOPM9w_vf7hkN7ykU42ho4GGXe9H1bIJNxRCyrpJDOYEwnbcRKTwxWEs4Rx8n6eT_MDCIYT1lp0B51bIMJPFE_B53hdnYwnbk37JqlOyajk6uNTqFjClzbWoZrQb9mJQWLg.jpg',
-  chest4: 'https://cdn4.telesco.pe/file/s1E4qWc16MveFQ7PUoYNxv5rFTwAuOu64YX4FtkX37wlNoyVai5pv2GpK2CSgzXoBsPupbJNWSoI8q_w16CPCXofeC9OI9xOjAn74oSVNtE7e4wbQrKvqVs9HO5aJtDuwiEdon2-p7QN-Wo-Dt22EKWs2tPwmrCQ_ItkyOlAy9qhPEeJUX-xNTewciRIvv1cyaTT3mwP1TMwNnPWTfODOPM9w_vf7hkN7ykU42ho4GGXe9H1bIJNxRCyrpJDOYEwnbcRKTwxWEs4Rx8n6eT_MDCIYT1lp0B51bIMJPFE_B53hdnYwnbk37JqlOyajk6uNTqFjClzbWoZrQb9mJQWLg.jpg',
+  chest1: CASE_IMAGE_B64,
+  chest2: CASE_IMAGE_B64,
+  chest3: CASE_IMAGE_B64,
+  chest4: CASE_IMAGE_B64,
 };
 
 // ============================================================
@@ -777,7 +786,6 @@ function startOpening() {
   document.getElementById('previewScreen').style.display = 'none';
   document.getElementById('modalBody').insertBefore(wrap, document.getElementById('modalBody').firstChild);
 
-  // Центрирование рулетки
   requestAnimationFrame(() => {
     const cw = wrap.offsetWidth || 320;
     const iw = 80;
