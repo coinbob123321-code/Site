@@ -3,108 +3,957 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>JonoGram</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Neon Case</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #0a0a0f;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 400px;
+            background: #12121a;
+            border-radius: 28px;
+            border: 1px solid rgba(255,255,255,0.06);
+            box-shadow: 0 0 40px rgba(120, 80, 255, 0.15);
+            overflow: hidden;
+            position: relative;
+            padding: 20px 16px 24px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: 0.5px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #7b5cff, #b44aff);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: 0 0 15px rgba(123, 92, 255, 0.5);
+        }
+
+        .balance {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.05);
+            padding: 8px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.08);
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .balance:active {
+            transform: scale(0.96);
+        }
+
+        .balance .coin {
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle at 30% 30%, #ffe066, #d4a017);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 800;
+            color: #7a5c00;
+            box-shadow: 0 0 10px rgba(255, 200, 50, 0.4);
+        }
+
+        .balance span {
+            color: #fff;
+        }
+
+        .balance .plus {
+            color: #7b5cff;
+            font-size: 16px;
+            margin-left: 4px;
+        }
+
+        /* Menu */
+        .menu {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(255,255,255,0.03);
+            border-radius: 18px;
+            padding: 8px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .menu-item {
+            flex: 1;
+            text-align: center;
+            padding: 10px 0;
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.5);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+        }
+
+        .menu-item.active {
+            background: linear-gradient(135deg, #7b5cff, #b44aff);
+            color: #fff;
+            box-shadow: 0 0 20px rgba(123, 92, 255, 0.4);
+        }
+
+        .menu-item:active {
+            transform: scale(0.95);
+        }
+
+        /* Cases Grid */
+        .cases-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .case-card {
+            background: linear-gradient(180deg, #1a1a28, #12121a);
+            border-radius: 20px;
+            padding: 16px 12px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.06);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .case-card:active {
+            transform: scale(0.97);
+        }
+
+        .case-card.free {
+            border-color: rgba(100, 255, 180, 0.3);
+            box-shadow: 0 0 30px rgba(100, 255, 180, 0.1);
+        }
+
+        .case-card.paid {
+            border-color: rgba(180, 100, 255, 0.3);
+            box-shadow: 0 0 30px rgba(180, 100, 255, 0.15);
+        }
+
+        .case-card .badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .case-card.free .badge {
+            background: rgba(100, 255, 180, 0.15);
+            color: #64ffb4;
+            border: 1px solid rgba(100, 255, 180, 0.3);
+        }
+
+        .case-card.paid .badge {
+            background: rgba(180, 100, 255, 0.15);
+            color: #b44aff;
+            border: 1px solid rgba(180, 100, 255, 0.3);
+        }
+
+        .case-img {
+            font-size: 48px;
+            margin: 10px 0 8px;
+            display: block;
+            filter: drop-shadow(0 0 15px rgba(123, 92, 255, 0.4));
+        }
+
+        .case-name {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .case-price {
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .case-price .coin-sm {
+            width: 14px;
+            height: 14px;
+            background: radial-gradient(circle at 30% 30%, #ffe066, #d4a017);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 7px;
+            font-weight: 800;
+            color: #7a5c00;
+        }
+
+        .case-timer {
+            font-size: 10px;
+            color: #64ffb4;
+            font-weight: 600;
+            margin-top: 6px;
+            height: 14px;
+        }
+
+        .case-timer.locked {
+            color: #ff6b6b;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.3s;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            background: linear-gradient(180deg, #1a1a28, #0f0f16);
+            border-radius: 28px;
+            padding: 28px 20px;
+            width: 100%;
+            max-width: 360px;
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 0 0 60px rgba(123, 92, 255, 0.2);
+            text-align: center;
+            position: relative;
+            transform: scale(0.9);
+            transition: 0.3s;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal h2 {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .modal p {
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 20px;
+        }
+
+        /* Roulette */
+        .roulette-container {
+            width: 100%;
+            height: 120px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.06);
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .roulette-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(180deg, #7b5cff, #b44aff);
+            z-index: 3;
+            box-shadow: 0 0 20px rgba(123, 92, 255, 0.8);
+        }
+
+        .roulette-container::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #b44aff;
+            z-index: 4;
+            box-shadow: 0 0 20px rgba(180, 100, 255, 0.9);
+        }
+
+        .roulette-track {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            position: absolute;
+            left: 0;
+            top: 0;
+            will-change: transform;
+            transition: none;
+        }
+
+        .roulette-item {
+            width: 90px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            flex-shrink: 0;
+            font-size: 32px;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+
+        .roulette-item.winner {
+            opacity: 1;
+            filter: drop-shadow(0 0 15px rgba(180, 100, 255, 0.6));
+        }
+
+        .roulette-item span {
+            font-size: 9px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.5);
+            text-align: center;
+            max-width: 80px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Drop preview icons */
+        .drop-preview {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .drop-preview .drop-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            position: relative;
+            transition: 0.2s;
+        }
+
+        .drop-preview .drop-icon::after {
+            content: attr(data-rarity);
+            position: absolute;
+            bottom: -14px;
+            font-size: 7px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .drop-icon.common { border-color: rgba(150,150,150,0.3); }
+        .drop-icon.common::after { color: #969696; }
+        .drop-icon.rare { border-color: rgba(100,150,255,0.4); box-shadow: 0 0 10px rgba(100,150,255,0.15); }
+        .drop-icon.rare::after { color: #6496ff; }
+        .drop-icon.epic { border-color: rgba(180,100,255,0.5); box-shadow: 0 0 15px rgba(180,100,255,0.2); }
+        .drop-icon.epic::after { color: #b44aff; }
+        .drop-icon.legend { border-color: rgba(255,200,50,0.6); box-shadow: 0 0 20px rgba(255,200,50,0.3); }
+        .drop-icon.legend::after { color: #ffc832; }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 16px;
+            border: none;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #7b5cff, #b44aff);
+            color: #fff;
+            box-shadow: 0 0 30px rgba(123, 92, 255, 0.4);
+        }
+
+        .btn-primary:disabled {
+            background: #333;
+            color: rgba(255,255,255,0.3);
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .btn-close {
+            background: rgba(255,255,255,0.06);
+            color: rgba(255,255,255,0.6);
+            margin-top: 10px;
+        }
+
+        /* Win screen */
+        .win-screen {
+            display: none;
+        }
+
+        .win-screen.active {
+            display: block;
+        }
+
+        .win-screen .win-icon {
+            font-size: 64px;
+            margin: 10px 0;
+            animation: winPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes winPop {
+            0% { transform: scale(0); opacity: 0; }
+            70% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .win-screen .win-rarity {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .win-screen .win-name {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .win-screen .win-value {
+            font-size: 13px;
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(30,30,45,0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 14px 24px;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 200;
+            opacity: 0;
+            transition: 0.3s;
+            white-space: nowrap;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Hidden state */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Scrollbar hide */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
 </head>
 <body>
-    <!-- Верхняя панель (Шапка) -->
-    <header class="top-bar">
-        <div class="logo">
-            <i class="fa-solid fa-arrow-left"></i>
-            <h1>JonoGram</h1>
-        </div>
-        <div class="user-info">
-            <div class="balance">
-                <i class="fa-solid fa-star"></i> <span id="user-balance">4.00</span> <span class="plus-btn">+</span>
+    <div class="app">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">💎</div>
+                <span>NEON</span>
             </div>
-            <img src="https://i.pravatar.cc/150?img=11" alt="User" class="avatar">
-        </div>
-    </header>
-
-    <!-- Главное меню (Кейсы) -->
-    <main class="content" id="main-menu">
-        <!-- Фильтры -->
-        <div class="filters">
-            <button class="filter-btn active"><i class="fa-solid fa-star"></i> Все</button>
-            <button class="filter-btn"><i class="fa-solid fa-gift"></i> FREE</button>
-            <button class="filter-btn"><i class="fa-solid fa-box"></i> Дешевые</button>
-            <button class="filter-btn"><i class="fa-solid fa-fire"></i> Дорогие</button>
+            <div class="balance" id="balanceBtn">
+                <div class="coin">$</div>
+                <span id="balanceValue">1000</span>
+                <span class="plus">+</span>
+            </div>
         </div>
 
-        <!-- Сетка кейсов -->
+        <!-- Menu -->
+        <div class="menu">
+            <div class="menu-item active">Кейсы</div>
+            <div class="menu-item">Апгрейд</div>
+            <div class="menu-item">Инвентарь</div>
+            <div class="menu-item">Топ</div>
+        </div>
+
+        <!-- Cases -->
         <div class="cases-grid">
-            <!-- Кейс 1: Бесплатный -->
-            <div class="case-card" onclick="openCaseMenu('free')">
-                <div class="case-img-container">
-                    <img src="https://cdn-icons-png.flaticon.com/512/6914/6914749.png" alt="Free Case" class="case-img">
+            <!-- Free Case -->
+            <div class="case-card free" id="freeCase" onclick="openCaseModal('free')">
+                <div class="badge">Free</div>
+                <span class="case-img">🎁</span>
+                <div class="case-name">Бесплатный кейс</div>
+                <div class="case-price">Бесплатно</div>
+                <div class="case-timer" id="freeTimer">Готов</div>
+            </div>
+
+            <!-- Paid Case -->
+            <div class="case-card paid" id="paidCase" onclick="openCaseModal('paid')">
+                <div class="badge">Premium</div>
+                <span class="case-img">📦</span>
+                <div class="case-name">Премиум кейс</div>
+                <div class="case-price">
+                    <span class="coin-sm">$</span>
+                    <span>500</span>
                 </div>
-                <h3>Бесплатный кейс</h3>
-                <button class="buy-btn free-btn">Бесплатно</button>
+                <div class="case-timer" id="paidTimer">Доступен</div>
             </div>
+        </div>
 
-            <!-- Кейс 2: FLOOR -->
-            <div class="case-card" onclick="openCaseMenu('floor')">
-                <div class="case-img-container">
-                    <img src="https://cdn-icons-png.flaticon.com/512/6914/6914764.png" alt="Floor Case" class="case-img">
+        <!-- Info -->
+        <div style="text-align:center; font-size:11px; color:rgba(255,255,255,0.3); padding:10px 0;">
+            Бесплатный кейс раз в 24 часа • Премиум за баланс
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modalContent">
+            <!-- Main modal content -->
+            <div id="mainModal">
+                <h2 id="modalTitle">Открыть кейс?</h2>
+                <p id="modalSubtitle">Испытай удачу и получи ценный дроп</p>
+
+                <div class="drop-preview" id="dropPreview">
+                    <!-- Drop icons will be here -->
                 </div>
-                <h3>FLOOR</h3>
-                <button class="buy-btn paid-btn">125 <i class="fa-solid fa-star"></i></button>
+
+                <button class="btn btn-primary" id="openCaseBtn" onclick="startOpening()">Открыть</button>
+                <button class="btn btn-close" onclick="closeModal()">Отмена</button>
+            </div>
+
+            <!-- Win screen -->
+            <div class="win-screen" id="winScreen">
+                <div class="win-icon" id="winIcon">💎</div>
+                <div class="win-rarity" id="winRarity">Legendary</div>
+                <div class="win-name" id="winName">Алмаз</div>
+                <div class="win-value">
+                    <span class="coin-sm" style="width:14px;height:14px;font-size:7px;">$</span>
+                    <span id="winValue">2000</span>
+                </div>
+                <button class="btn btn-primary" onclick="closeModal()">Забрать</button>
             </div>
         </div>
-    </main>
+    </div>
 
-    <!-- ЭКРАН ОТКРЫТИЯ КЕЙСА (Скрыт по умолчанию) -->
-    <section class="case-open-screen" id="case-screen">
-        <div class="case-header">
-            <button class="back-btn" onclick="closeCaseMenu()"><i class="fa-solid fa-arrow-left"></i> Назад</button>
-            <h2 id="case-title">Название кейса</h2>
-        </div>
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
 
-        <!-- Зона с призом -->
-        <div class="prize-area">
-            <div class="prize-display" id="prize-display">
-                <i class="fa-solid fa-gift" style="font-size: 80px; color: #334155;"></i>
-            </div>
-            <h3 id="prize-result-text">Нажмите "Открыть"</h3>
-        </div>
+    <script>
+        // ========== CONFIG ==========
+        const CONFIG = {
+            startingBalance: 1000,
+            freeCaseCooldown: 24 * 60 * 60 * 1000, // 24 hours
+            paidCasePrice: 500,
+            freeCaseDrops: [
+                { icon: '🪙', name: 'Монета', rarity: 'common', value: 50 },
+                { icon: '🔹', name: 'Кристалл', rarity: 'common', value: 100 },
+                { icon: '💠', name: 'Сапфир', rarity: 'rare', value: 250 },
+                { icon: '💎', name: 'Алмаз', rarity: 'epic', value: 500 },
+                { icon: '🏆', name: 'Кубок', rarity: 'legend', value: 1000 },
+            ],
+            paidCaseDrops: [
+                { icon: '🔹', name: 'Кристалл', rarity: 'common', value: 100 },
+                { icon: '💠', name: 'Сапфир', rarity: 'rare', value: 300 },
+                { icon: '💎', name: 'Алмаз', rarity: 'epic', value: 600 },
+                { icon: '👑', name: 'Корона', rarity: 'legend', value: 1500 },
+                { icon: '🌟', name: 'Звезда', rarity: 'legend', value: 2000 },
+            ],
+            rarityColors: {
+                common: '#969696',
+                rare: '#6496ff',
+                epic: '#b44aff',
+                legend: '#ffc832',
+            },
+        };
 
-        <!-- Кнопка открытия -->
-        <button class="open-action-btn" id="open-btn" onclick="spinCase()">Открыть за <span id="open-cost">0</span> <i class="fa-solid fa-star"></i></button>
+        // ========== STATE ==========
+        let state = {
+            balance: CONFIG.startingBalance,
+            lastFreeOpen: null,
+            isOpening: false,
+            currentCase: null,
+        };
 
-        <!-- Иконки возможных дропов снизу -->
-        <div class="possible-drops">
-            <p>Возможный дроп:</p>
-            <div class="drops-list" id="drops-list">
-                <!-- Заполняется через JS -->
-            </div>
-        </div>
-    </section>
+        // ========== INIT ==========
+        function init() {
+            // Load state from localStorage
+            const saved = localStorage.getItem('neonCaseState');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    state.balance = parsed.balance ?? CONFIG.startingBalance;
+                    state.lastFreeOpen = parsed.lastFreeOpen ?? null;
+                } catch (e) {}
+            }
+            updateBalance();
+            updateTimers();
+            setInterval(updateTimers, 1000);
 
-    <!-- Нижнее меню навигации -->
-    <nav class="bottom-nav">
-        <a href="#" class="nav-item">
-            <i class="fa-solid fa-briefcase"></i>
-            <span>Инвентарь</span>
-        </a>
-        <a href="#" class="nav-item">
-            <i class="fa-solid fa-gift"></i>
-            <span>Бонусы</span>
-        </a>
-        <a href="#" class="nav-item active" onclick="closeCaseMenu(); return false;">
-            <i class="fa-solid fa-tree"></i>
-            <span>Игры</span>
-        </a>
-        <a href="#" class="nav-item">
-            <i class="fa-solid fa-trophy"></i>
-            <span>Лидерборд</span>
-        </a>
-        <a href="#" class="nav-item">
-            <i class="fa-solid fa-user"></i>
-            <span>Профиль</span>
-        </a>
-    </nav>
+            // Telegram WebApp init
+            if (window.Telegram?.WebApp) {
+                Telegram.WebApp.ready();
+                Telegram.WebApp.expand();
+                Telegram.WebApp.setHeaderColor('#0a0a0f');
+            }
+        }
 
-    <script src="script.js"></script>
+        function saveState() {
+            localStorage.setItem('neonCaseState', JSON.stringify({
+                balance: state.balance,
+                lastFreeOpen: state.lastFreeOpen,
+            }));
+        }
+
+        // ========== BALANCE ==========
+        function updateBalance() {
+            document.getElementById('balanceValue').textContent = state.balance;
+        }
+
+        function addBalance(amount) {
+            state.balance += amount;
+            updateBalance();
+            saveState();
+        }
+
+        // ========== TIMERS ==========
+        function updateTimers() {
+            const freeTimerEl = document.getElementById('freeTimer');
+            const freeCard = document.getElementById('freeCase');
+
+            if (!state.lastFreeOpen) {
+                freeTimerEl.textContent = 'Готов';
+                freeTimerEl.classList.remove('locked');
+                freeCard.style.opacity = '1';
+                return;
+            }
+
+            const elapsed = Date.now() - state.lastFreeOpen;
+            const remaining = CONFIG.freeCaseCooldown - elapsed;
+
+            if (remaining <= 0) {
+                freeTimerEl.textContent = 'Готов';
+                freeTimerEl.classList.remove('locked');
+                freeCard.style.opacity = '1';
+            } else {
+                const h = Math.floor(remaining / 3600000);
+                const m = Math.floor((remaining % 3600000) / 60000);
+                const s = Math.floor((remaining % 60000) / 1000);
+                freeTimerEl.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+                freeTimerEl.classList.add('locked');
+                freeCard.style.opacity = '0.5';
+            }
+        }
+
+        // ========== MODAL ==========
+        function openCaseModal(caseType) {
+            if (state.isOpening) return;
+
+            // Check free case availability
+            if (caseType === 'free') {
+                if (state.lastFreeOpen) {
+                    const elapsed = Date.now() - state.lastFreeOpen;
+                    if (elapsed < CONFIG.freeCaseCooldown) {
+                        showToast('⏳ Бесплатный кейс ещё не готов!');
+                        return;
+                    }
+                }
+            }
+
+            // Check balance for paid case
+            if (caseType === 'paid') {
+                if (state.balance < CONFIG.paidCasePrice) {
+                    showToast('❌ Недостаточно средств!');
+                    return;
+                }
+            }
+
+            state.currentCase = caseType;
+            const drops = caseType === 'free' ? CONFIG.freeCaseDrops : CONFIG.paidCaseDrops;
+
+            // Set modal content
+            document.getElementById('modalTitle').textContent = caseType === 'free' ? 'Бесплатный кейс' : 'Премиум кейс';
+            document.getElementById('modalSubtitle').textContent = caseType === 'free' 
+                ? 'Раз в 24 часа — бесплатно!' 
+                : `Стоимость: ${CONFIG.paidCasePrice} монет`;
+
+            // Render drop preview
+            renderDropPreview(drops);
+
+            // Show main modal, hide win
+            document.getElementById('mainModal').style.display = 'block';
+            document.getElementById('winScreen').classList.remove('active');
+            document.getElementById('openCaseBtn').disabled = false;
+            document.getElementById('openCaseBtn').textContent = caseType === 'free' ? 'Открыть бесплатно' : `Открыть за ${CONFIG.paidCasePrice}`;
+
+            // Show modal
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function renderDropPreview(drops) {
+            const container = document.getElementById('dropPreview');
+            container.innerHTML = '';
+            drops.forEach(drop => {
+                const div = document.createElement('div');
+                div.className = `drop-icon ${drop.rarity}`;
+                div.setAttribute('data-rarity', drop.rarity);
+                div.textContent = drop.icon;
+                div.title = drop.name;
+                container.appendChild(div);
+            });
+        }
+
+        function closeModal() {
+            if (state.isOpening) return;
+            document.getElementById('modalOverlay').classList.remove('active');
+            state.currentCase = null;
+        }
+
+        // ========== CASE OPENING ==========
+        function startOpening() {
+            if (state.isOpening) return;
+            if (!state.currentCase) return;
+
+            const caseType = state.currentCase;
+            const drops = caseType === 'free' ? CONFIG.freeCaseDrops : CONFIG.paidCaseDrops;
+
+            // Charge for paid case
+            if (caseType === 'paid') {
+                if (state.balance < CONFIG.paidCasePrice) {
+                    showToast('❌ Недостаточно средств!');
+                    return;
+                }
+                addBalance(-CONFIG.paidCasePrice);
+            }
+
+            state.isOpening = true;
+            document.getElementById('openCaseBtn').disabled = true;
+
+            // Build roulette track
+            const track = document.createElement('div');
+            track.className = 'roulette-track';
+            track.id = 'rouletteTrack';
+
+            // Generate random winner
+            const winnerIndex = Math.floor(Math.random() * drops.length);
+            const winner = drops[winnerIndex];
+
+            // Build items: 30 random + winner at position 25
+            const totalItems = 30;
+            const winnerPosition = 25;
+            const items = [];
+
+            for (let i = 0; i < totalItems; i++) {
+                if (i === winnerPosition) {
+                    items.push(winner);
+                } else {
+                    items.push(drops[Math.floor(Math.random() * drops.length)]);
+                }
+            }
+
+            // Render items
+            items.forEach((item, idx) => {
+                const el = document.createElement('div');
+                el.className = 'roulette-item';
+                el.innerHTML = `${item.icon}<span>${item.name}</span>`;
+                el.dataset.index = idx;
+                track.appendChild(el);
+            });
+
+            // Replace modal content with roulette
+            const mainModal = document.getElementById('mainModal');
+            mainModal.style.display = 'none';
+
+            // Remove old roulette if exists
+            const oldRoulette = document.querySelector('.roulette-container');
+            if (oldRoulette) oldRoulette.remove();
+
+            const rouletteContainer = document.createElement('div');
+            rouletteContainer.className = 'roulette-container';
+            rouletteContainer.appendChild(track);
+
+            const modal = document.getElementById('modalContent');
+            modal.insertBefore(rouletteContainer, modal.firstChild);
+
+            // Calculate animation
+            const containerWidth = rouletteContainer.offsetWidth || 360;
+            const itemWidth = 90;
+            const centerOffset = containerWidth / 2;
+            const targetPosition = winnerPosition * itemWidth + itemWidth / 2;
+            const finalTranslate = -(targetPosition - centerOffset);
+
+            // Animate
+            track.style.transform = 'translateX(0)';
+            track.style.transition = 'none';
+
+            // Force reflow
+            void track.offsetWidth;
+
+            // Add some random offset for realism
+            const randomOffset = (Math.random() - 0.5) * 40;
+            const finalX = finalTranslate + randomOffset;
+
+            // Start animation
+            setTimeout(() => {
+                track.style.transition = 'transform 4s cubic-bezier(0.15, 0.85, 0.25, 1)';
+                track.style.transform = `translateX(${finalX}px)`;
+            }, 50);
+
+            // After animation completes
+            setTimeout(() => {
+                // Mark winner
+                const winnerEl = track.children[winnerPosition];
+                if (winnerEl) winnerEl.classList.add('winner');
+
+                // Show win screen
+                setTimeout(() => {
+                    showWinScreen(winner, caseType);
+                }, 400);
+            }, 4200);
+        }
+
+        function showWinScreen(winner, caseType) {
+            // Remove roulette
+            const roulette = document.querySelector('.roulette-container');
+            if (roulette) roulette.remove();
+
+            // Update state
+            if (caseType === 'free') {
+                state.lastFreeOpen = Date.now();
+                saveState();
+                updateTimers();
+            }
+
+            addBalance(winner.value);
+
+            // Show win screen
+            document.getElementById('winIcon').textContent = winner.icon;
+            document.getElementById('winName').textContent = winner.name;
+            document.getElementById('winValue').textContent = `+${winner.value}`;
+
+            const rarityEl = document.getElementById('winRarity');
+            rarityEl.textContent = winner.rarity.toUpperCase();
+            rarityEl.style.color = CONFIG.rarityColors[winner.rarity] || '#fff';
+
+            document.getElementById('winScreen').classList.add('active');
+            document.getElementById('modalContent').style.display = 'block';
+
+            state.isOpening = false;
+        }
+
+        // ========== TOAST ==========
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        // ========== CLOSE ON OVERLAY CLICK ==========
+        document.getElementById('modalOverlay').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget && !state.isOpening) {
+                closeModal();
+            }
+        });
+
+        // ========== START ==========
+        init();
+    </script>
 </body>
-</html>
+    </html>
