@@ -3,73 +3,83 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>GIFTOR</title>
+    <title>JonoGram</title>
     <link rel="stylesheet" href="style.css">
-    <!-- Подключаем иконки (FontAwesome) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-    <!-- Верхняя панель -->
+    <!-- Верхняя панель (Шапка) -->
     <header class="top-bar">
         <div class="logo">
-            <span class="close-btn"><i class="fa-solid fa-xmark"></i></span>
-            <h1>GIFTOR</h1>
+            <i class="fa-solid fa-arrow-left"></i>
+            <h1>JonoGram</h1>
         </div>
         <div class="user-info">
             <div class="balance">
-                <i class="fa-solid fa-star"></i> 4.00 <span class="plus-btn">+</span>
+                <i class="fa-solid fa-star"></i> <span id="user-balance">4.00</span> <span class="plus-btn">+</span>
             </div>
             <img src="https://i.pravatar.cc/150?img=11" alt="User" class="avatar">
         </div>
     </header>
 
-    <!-- Контентная часть -->
-    <main class="content">
-        <!-- Баннер -->
-        <div class="banner">
-            <div class="banner-text">
-                <h2>Подпишись</h2>
-                <p>На наш Telegram канал, там все новости о проекте</p>
-            </div>
-            <div class="banner-img">🐱</div>
+    <!-- Главное меню (Кейсы) -->
+    <main class="content" id="main-menu">
+        <!-- Фильтры -->
+        <div class="filters">
+            <button class="filter-btn active"><i class="fa-solid fa-star"></i> Все</button>
+            <button class="filter-btn"><i class="fa-solid fa-gift"></i> FREE</button>
+            <button class="filter-btn"><i class="fa-solid fa-box"></i> Дешевые</button>
+            <button class="filter-btn"><i class="fa-solid fa-fire"></i> Дорогие</button>
         </div>
 
-        <!-- Карточка Розыгрыши -->
-        <div class="card gold-card">
-            <div class="card-text">
-                <h2>Розыгрыши</h2>
-                <p>Участвуй и разыгрывай свои призы</p>
+        <!-- Сетка кейсов -->
+        <div class="cases-grid">
+            <!-- Кейс 1: Бесплатный -->
+            <div class="case-card" onclick="openCaseMenu('free')">
+                <div class="case-img-container">
+                    <img src="https://cdn-icons-png.flaticon.com/512/6914/6914749.png" alt="Free Case" class="case-img">
+                </div>
+                <h3>Бесплатный кейс</h3>
+                <button class="buy-btn free-btn">Бесплатно</button>
             </div>
-            <div class="card-icon">
-                <i class="fa-solid fa-ticket"></i>
-            </div>
-            <div class="arrow"><i class="fa-solid fa-chevron-right"></i></div>
-        </div>
 
-        <!-- Карточка Cases -->
-        <div class="card large-card">
-            <div class="card-bg"></div>
-            <div class="card-text">
-                <p class="subtitle">Открывай кейсы и получай подарки</p>
-                <h2>Cases</h2>
-            </div>
-            <div class="card-image-box">📦</div>
-        </div>
-
-        <!-- Две маленькие карточки -->
-        <div class="small-cards-row">
-            <div class="card small-card ice-hot">
-                <p class="subtitle">Выбери свою сторону</p>
-                <h2>Ice vs Hot</h2>
-                <div class="icon-bg">❄️🔥</div>
-            </div>
-            <div class="card small-card crash">
-                <p class="subtitle">Успей забрать выигрыш</p>
-                <h2>Crash</h2>
-                <div class="icon-bg">🚀</div>
+            <!-- Кейс 2: FLOOR -->
+            <div class="case-card" onclick="openCaseMenu('floor')">
+                <div class="case-img-container">
+                    <img src="https://cdn-icons-png.flaticon.com/512/6914/6914764.png" alt="Floor Case" class="case-img">
+                </div>
+                <h3>FLOOR</h3>
+                <button class="buy-btn paid-btn">125 <i class="fa-solid fa-star"></i></button>
             </div>
         </div>
     </main>
+
+    <!-- ЭКРАН ОТКРЫТИЯ КЕЙСА (Скрыт по умолчанию) -->
+    <section class="case-open-screen" id="case-screen">
+        <div class="case-header">
+            <button class="back-btn" onclick="closeCaseMenu()"><i class="fa-solid fa-arrow-left"></i> Назад</button>
+            <h2 id="case-title">Название кейса</h2>
+        </div>
+
+        <!-- Зона с призом -->
+        <div class="prize-area">
+            <div class="prize-display" id="prize-display">
+                <i class="fa-solid fa-gift" style="font-size: 80px; color: #334155;"></i>
+            </div>
+            <h3 id="prize-result-text">Нажмите "Открыть"</h3>
+        </div>
+
+        <!-- Кнопка открытия -->
+        <button class="open-action-btn" id="open-btn" onclick="spinCase()">Открыть за <span id="open-cost">0</span> <i class="fa-solid fa-star"></i></button>
+
+        <!-- Иконки возможных дропов снизу -->
+        <div class="possible-drops">
+            <p>Возможный дроп:</p>
+            <div class="drops-list" id="drops-list">
+                <!-- Заполняется через JS -->
+            </div>
+        </div>
+    </section>
 
     <!-- Нижнее меню навигации -->
     <nav class="bottom-nav">
@@ -81,7 +91,7 @@
             <i class="fa-solid fa-gift"></i>
             <span>Бонусы</span>
         </a>
-        <a href="#" class="nav-item active">
+        <a href="#" class="nav-item active" onclick="closeCaseMenu(); return false;">
             <i class="fa-solid fa-tree"></i>
             <span>Игры</span>
         </a>
@@ -97,4 +107,4 @@
 
     <script src="script.js"></script>
 </body>
-    </html>
+</html>
