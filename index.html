@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>GIFTOR</title>
+    <title>JonoGram Stars</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap');
@@ -18,12 +18,13 @@
         }
 
         body {
-            background: #0b1416; /* Очень темный фон */
+            background: #0b1416;
             color: #fff;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
+            perspective: 1000px;
         }
 
         .app-container {
@@ -54,6 +55,7 @@
             font-size: 18px;
             font-weight: 800;
             letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(100, 255, 200, 0.5), 0 0 20px rgba(100, 150, 255, 0.3);
         }
 
         .actions {
@@ -73,7 +75,7 @@
         .balance-pill {
             display: flex;
             align-items: center;
-            background: #162326;
+            background: linear-gradient(145deg, #162326, #0d1617);
             border: 1px solid #233538;
             padding: 4px 4px 4px 14px;
             border-radius: 20px;
@@ -81,6 +83,7 @@
             font-weight: 700;
             font-size: 14px;
             position: relative;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
         }
         
         .santa-hat {
@@ -89,6 +92,7 @@
             left: -8px;
             font-size: 20px;
             transform: rotate(-20deg);
+            filter: drop-shadow(0 0 6px rgba(255, 50, 50, 0.6));
         }
 
         .balance-pill .plus-btn {
@@ -103,19 +107,21 @@
             font-size: 16px;
             cursor: pointer;
             font-weight: 800;
+            box-shadow: 0 0 10px rgba(211, 63, 77, 0.5);
         }
 
         .profile-avatar {
             width: 36px;
             height: 36px;
             border-radius: 50%;
-            background: #233538;
+            background: linear-gradient(145deg, #233538, #162326);
             border: 2px solid #d33f4d;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 18px;
             overflow: hidden;
+            box-shadow: 0 0 12px rgba(211, 63, 77, 0.3);
         }
 
         /* Гирлянда */
@@ -131,33 +137,35 @@
             height: 10px;
             border-radius: 5px;
             background: #d33f4d;
-            box-shadow: 0 0 8px #d33f4d;
+            box-shadow: 0 0 8px #d33f4d, 0 0 16px rgba(211, 63, 77, 0.4);
         }
-        .garland-bulb:nth-child(2n) { background: #ffc832; box-shadow: 0 0 8px #ffc832; }
-        .garland-bulb:nth-child(3n) { background: #6496ff; box-shadow: 0 0 8px #6496ff; }
-        .garland-bulb:nth-child(4n) { background: #8cff64; box-shadow: 0 0 8px #8cff64; }
+        .garland-bulb:nth-child(2n) { background: #ffc832; box-shadow: 0 0 8px #ffc832, 0 0 16px rgba(255, 200, 50, 0.4); }
+        .garland-bulb:nth-child(3n) { background: #6496ff; box-shadow: 0 0 8px #6496ff, 0 0 16px rgba(100, 150, 255, 0.4); }
+        .garland-bulb:nth-child(4n) { background: #8cff64; box-shadow: 0 0 8px #8cff64, 0 0 16px rgba(140, 255, 100, 0.4); }
         .garland-line {
             height: 2px;
             background: #233538;
             width: 100%;
             margin-top: -6px;
             margin-bottom: 15px;
+            box-shadow: 0 0 6px rgba(35, 53, 56, 0.5);
         }
 
-        /* Слайдер кейсов (как на 1 и 2 скрине) */
+        /* Слайдер кейсов — 3D Neon */
         .cases-slider {
             display: flex;
-            gap: 12px;
+            gap: 16px;
             overflow-x: auto;
-            padding-bottom: 10px;
+            padding: 10px 5px 20px;
             scrollbar-width: none;
             margin-bottom: 20px;
+            perspective: 800px;
         }
         .cases-slider::-webkit-scrollbar { display: none; }
 
         .case-main-card {
             min-width: 160px;
-            background: #121d1f;
+            background: linear-gradient(145deg, #121d1f, #0a1214);
             border-radius: 20px;
             border: 1px solid #1d2e31;
             padding: 16px;
@@ -165,6 +173,27 @@
             flex-direction: column;
             align-items: center;
             position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 
+                0 10px 25px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(100, 255, 200, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            cursor: pointer;
+        }
+
+        .case-main-card:hover {
+            transform: translateY(-5px) rotateX(2deg) rotateY(-2deg) scale(1.02);
+            box-shadow: 
+                0 15px 35px rgba(0, 0, 0, 0.7),
+                0 0 20px rgba(100, 255, 200, 0.15),
+                0 0 40px rgba(100, 150, 255, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            border-color: #2a454a;
+        }
+
+        .case-main-card:active {
+            transform: translateY(-2px) scale(0.99);
         }
 
         .case-image {
@@ -177,7 +206,13 @@
             margin-bottom: 10px;
             filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
             position: relative;
+            transition: transform 0.3s ease;
         }
+
+        .case-main-card:hover .case-image {
+            transform: scale(1.08);
+        }
+
         .case-image::after {
             content: '';
             position: absolute;
@@ -193,15 +228,27 @@
         .case-center-logo {
             width: 80px;
             height: 80px;
-            background: #e5e8d9;
+            background: radial-gradient(circle at 30% 30%, #fff, #c8d0b0);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 40px;
             color: #121d1f;
-            box-shadow: 0 0 20px rgba(255,255,255,0.2);
+            box-shadow: 
+                0 0 20px rgba(255, 255, 255, 0.3),
+                0 0 40px rgba(200, 255, 200, 0.2),
+                0 0 60px rgba(100, 255, 200, 0.15);
             margin: 10px 0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .case-main-card:hover .case-center-logo {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 
+                0 0 30px rgba(255, 255, 255, 0.5),
+                0 0 60px rgba(200, 255, 200, 0.3),
+                0 0 80px rgba(100, 255, 200, 0.2);
         }
 
         .case-percent {
@@ -209,72 +256,58 @@
             font-weight: 800;
             color: #fff;
             margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 200, 50, 0.5);
         }
 
         /* Кнопка Открыть (Красная плашка) */
         .open-action-btn {
             width: 100%;
-            background: #a12b36;
+            background: linear-gradient(145deg, #a12b36, #7a1e27);
             border-radius: 12px;
             padding: 12px;
             color: #fff;
             font-weight: 800;
             font-size: 13px;
             text-align: center;
-            border: none;
+            border: 1px solid rgba(255, 100, 100, 0.2);
             position: relative;
             overflow: hidden;
             cursor: pointer;
             margin-top: 10px;
+            box-shadow: 
+                0 4px 15px rgba(161, 43, 54, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: all 0.2s ease;
+            z-index: 1;
         }
+
+        .open-action-btn:hover {
+            box-shadow: 
+                0 6px 20px rgba(161, 43, 54, 0.6),
+                0 0 20px rgba(255, 100, 100, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            transform: translateY(-1px);
+        }
+
         .open-action-btn::before {
             content: '';
             position: absolute;
             top: 0; left: 0; right: 0; height: 6px;
             background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0,5 Q10,0 20,5 T40,5 T60,5 T80,5 T100,5 L100,10 L0,10 Z" fill="%23e5e8d9"/></svg>');
             background-size: 100% 100%;
+            opacity: 0.8;
         }
 
         /* Демо кнопка */
         .demo-btn {
-            background: #162326;
+            background: linear-gradient(145deg, #162326, #0d1617);
             border: 1px solid #233538;
             padding: 12px 20px;
             border-radius: 12px;
             color: #9bb3b8;
             font-weight: 700;
             font-size: 13px;
-        }
-
-        /* Панель "Возможные призы" */
-        .prizes-panel {
-            background: #121d1f;
-            border-radius: 20px;
-            padding: 16px;
-            margin-bottom: 20px;
-        }
-
-        .prizes-title {
-            font-size: 14px;
-            font-weight: 800;
-            margin-bottom: 12px;
-        }
-
-        .prizes-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-        }
-
-        .prize-item {
-            background: #162326;
-            border-radius: 12px;
-            padding: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 32px;
-            aspect-ratio: 1;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
         }
 
         /* Нижнее меню */
@@ -283,13 +316,14 @@
             bottom: 0;
             left: 0;
             width: 100%;
-            background: #121d1f;
+            background: linear-gradient(180deg, #121d1f, #0a1214);
             border-top: 1px solid #1d2e31;
             display: flex;
             justify-content: space-around;
             padding: 10px 0 20px 0;
             z-index: 50;
             border-radius: 20px 20px 0 0;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
         }
 
         .nav-item {
@@ -305,6 +339,7 @@
 
         .nav-item.active {
             color: #fff;
+            text-shadow: 0 0 10px rgba(100, 255, 200, 0.4);
         }
 
         .nav-item .icon {
@@ -318,12 +353,12 @@
             filter: drop-shadow(0 0 10px rgba(100,255,180,0.4));
         }
 
-        /* Модальное окно */
+        /* Модальное окно — Neon 3D */
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0,0,0,0.85);
-            backdrop-filter: blur(5px);
+            background: rgba(0,0,0,0.88);
+            backdrop-filter: blur(8px);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -332,6 +367,7 @@
             pointer-events: none;
             transition: 0.3s;
             padding: 20px;
+            perspective: 1200px;
         }
 
         .modal-overlay.active {
@@ -340,26 +376,38 @@
         }
 
         .modal {
-            background: #121d1f;
+            background: linear-gradient(145deg, #121d1f, #0a1214);
             border-radius: 24px;
             border: 1px solid #233538;
             padding: 24px 20px;
             width: 100%;
             max-width: 360px;
             text-align: center;
-            transform: scale(0.9);
-            transition: 0.3s;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            transform: scale(0.85) rotateX(5deg);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 
+                0 25px 60px rgba(0, 0, 0, 0.7),
+                0 0 0 1px rgba(100, 255, 200, 0.05),
+                0 0 40px rgba(100, 255, 200, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transform-style: preserve-3d;
         }
 
         .modal-overlay.active .modal {
-            transform: scale(1);
+            transform: scale(1) rotateX(0deg);
+            box-shadow: 
+                0 30px 80px rgba(0, 0, 0, 0.8),
+                0 0 0 1px rgba(100, 255, 200, 0.08),
+                0 0 60px rgba(100, 255, 200, 0.08),
+                0 0 100px rgba(100, 150, 255, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
         }
 
         .modal h2 {
             font-size: 20px;
             margin-bottom: 6px;
             color: #fff;
+            text-shadow: 0 0 15px rgba(100, 255, 200, 0.3);
         }
 
         .modal p {
@@ -368,16 +416,105 @@
             margin-bottom: 20px;
         }
 
-        /* Анимация рулетки */
+        /* === ПРЕДПРОСМОТР ДРОПА (новый) === */
+        .drop-preview-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+            max-height: 240px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .drop-preview-list::-webkit-scrollbar {
+            width: 3px;
+        }
+        .drop-preview-list::-webkit-scrollbar-thumb {
+            background: #233538;
+            border-radius: 3px;
+        }
+
+        .drop-preview-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(22, 35, 38, 0.6);
+            border: 1px solid #1d2e31;
+            border-radius: 12px;
+            padding: 10px 12px;
+            transition: all 0.2s;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+        }
+
+        .drop-preview-row:hover {
+            border-color: #2a454a;
+            background: rgba(22, 35, 38, 0.9);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 0 15px rgba(100, 255, 200, 0.05);
+        }
+
+        .drop-preview-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+            border: 1px solid;
+            box-shadow: 0 0 12px rgba(0,0,0,0.3);
+        }
+
+        .drop-preview-icon.common { border-color: #5d7578; background: rgba(93, 117, 120, 0.1); }
+        .drop-preview-icon.rare { border-color: #6496ff; background: rgba(100, 150, 255, 0.1); box-shadow: 0 0 12px rgba(100, 150, 255, 0.15); }
+        .drop-preview-icon.epic { border-color: #b44aff; background: rgba(180, 74, 255, 0.1); box-shadow: 0 0 12px rgba(180, 74, 255, 0.15); }
+        .drop-preview-icon.legend { border-color: #ffc832; background: rgba(255, 200, 50, 0.1); box-shadow: 0 0 12px rgba(255, 200, 50, 0.15); }
+
+        .drop-preview-info {
+            flex: 1;
+            text-align: left;
+        }
+
+        .drop-preview-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: #e0e8ea;
+            margin-bottom: 2px;
+        }
+
+        .drop-preview-chance {
+            font-size: 10px;
+            font-weight: 700;
+            color: #5d7578;
+        }
+
+        .drop-preview-chance span {
+            color: #9bb3b8;
+        }
+
+        .drop-preview-value {
+            font-size: 11px;
+            font-weight: 800;
+            color: #ffc832;
+            text-shadow: 0 0 10px rgba(255, 200, 50, 0.4);
+            white-space: nowrap;
+        }
+
+        /* === Анимация рулетки — Neon 3D === */
         .roulette-container {
             width: 100%;
-            height: 100px;
-            background: #0d1617;
-            border-radius: 12px;
+            height: 110px;
+            background: linear-gradient(180deg, #0a1214, #060b0c);
+            border-radius: 14px;
             border: 1px solid #233538;
             overflow: hidden;
             position: relative;
             margin-bottom: 20px;
+            box-shadow: 
+                inset 0 0 30px rgba(0, 0, 0, 0.8),
+                0 0 20px rgba(100, 255, 200, 0.05),
+                0 0 40px rgba(100, 150, 255, 0.03);
         }
 
         .roulette-pointer {
@@ -385,12 +522,31 @@
             top: 0;
             left: 50%;
             transform: translateX(-50%);
-            width: 2px;
+            width: 3px;
             height: 100%;
             background: #d33f4d;
-            z-index: 3;
-            box-shadow: 0 0 10px #d33f4d;
+            z-index: 5;
+            box-shadow: 
+                0 0 10px #d33f4d,
+                0 0 20px #d33f4d,
+                0 0 40px rgba(211, 63, 77, 0.5);
         }
+
+        .roulette-pointer::before,
+        .roulette-pointer::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 10px;
+            background: #d33f4d;
+            border-radius: 50%;
+            box-shadow: 0 0 15px #d33f4d, 0 0 30px rgba(211, 63, 77, 0.5);
+        }
+
+        .roulette-pointer::before { top: -3px; }
+        .roulette-pointer::after { bottom: -3px; }
 
         .roulette-track {
             display: flex;
@@ -400,53 +556,46 @@
             left: 0;
             top: 0;
             will-change: transform;
+            transform-style: preserve-3d;
         }
 
         .roulette-item {
-            width: 80px;
+            width: 85px;
             height: 100%;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            font-size: 32px;
-            opacity: 0.7;
+            font-size: 30px;
+            opacity: 0.85;
+            position: relative;
+            transition: all 0.1s;
         }
 
         .roulette-item span {
-            font-size: 10px;
+            font-size: 9px;
             color: #9bb3b8;
             margin-top: 4px;
             font-weight: 700;
+            text-shadow: 0 0 5px rgba(0,0,0,0.5);
         }
 
-        /* Иконки дропа */
-        .drop-preview {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
+        .roulette-item::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 15%;
+            height: 70%;
+            width: 1px;
+            background: linear-gradient(180deg, transparent, #1d2e31, transparent);
         }
 
-        .drop-icon {
-            width: 50px;
-            height: 50px;
-            background: #162326;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            border: 1px solid #233538;
-        }
-        
-        /* Цвета редкости */
-        .drop-icon.common { border-color: #5d7578; }
-        .drop-icon.rare { border-color: #6496ff; box-shadow: 0 0 8px rgba(100,150,255,0.2); }
-        .drop-icon.epic { border-color: #b44aff; box-shadow: 0 0 8px rgba(180,100,255,0.2); }
-        .drop-icon.legend { border-color: #ffc832; box-shadow: 0 0 8px rgba(255,200,50,0.2); }
+        /* Свечение элементов рулетки по редкости */
+        .roulette-item.rarity-common { filter: drop-shadow(0 0 4px rgba(93, 117, 120, 0.3)); }
+        .roulette-item.rarity-rare { filter: drop-shadow(0 0 8px rgba(100, 150, 255, 0.5)); }
+        .roulette-item.rarity-epic { filter: drop-shadow(0 0 10px rgba(180, 74, 255, 0.6)); }
+        .roulette-item.rarity-legend { filter: drop-shadow(0 0 14px rgba(255, 200, 50, 0.7)); }
 
         /* Кнопки */
         .btn {
@@ -457,25 +606,48 @@
             font-size: 14px;
             font-weight: 800;
             cursor: pointer;
-            transition: 0.2s;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
         }
+
         .btn:active { transform: scale(0.97); }
         
         .btn-open {
-            background: #d33f4d;
+            background: linear-gradient(145deg, #d33f4d, #a12b36);
             color: #fff;
             margin-bottom: 10px;
-            box-shadow: 0 4px 15px rgba(211, 63, 77, 0.3);
+            box-shadow: 
+                0 4px 20px rgba(211, 63, 77, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 100, 100, 0.2);
         }
+
+        .btn-open:hover {
+            box-shadow: 
+                0 6px 30px rgba(211, 63, 77, 0.6),
+                0 0 30px rgba(255, 100, 100, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
         .btn-open:disabled {
-            background: #233538;
+            background: linear-gradient(145deg, #233538, #1a2729);
             color: #5d7578;
             box-shadow: none;
+            border-color: #1d2e31;
         }
 
         .btn-close {
-            background: #162326;
+            background: linear-gradient(145deg, #162326, #0d1617);
             color: #9bb3b8;
+            border: 1px solid #233538;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+        }
+
+        .btn-close:hover {
+            border-color: #2a454a;
+            color: #b0c5c9;
         }
 
         /* Экран выигрыша */
@@ -485,17 +657,39 @@
         .win-icon {
             font-size: 64px;
             margin-bottom: 10px;
-            animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: pop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            filter: drop-shadow(0 0 20px rgba(255, 200, 50, 0.5));
         }
         @keyframes pop {
-            0% { transform: scale(0); }
-            80% { transform: scale(1.1); }
-            100% { transform: scale(1); }
+            0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+            60% { transform: scale(1.2) rotate(5deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
         }
         
-        .win-title { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
-        .win-rarity { font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 20px; }
-        .win-price { font-size: 16px; color: #fff; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; gap: 4px; font-weight: 800; }
+        .win-title { 
+            font-size: 18px; 
+            font-weight: 800; 
+            margin-bottom: 4px; 
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+        .win-rarity { 
+            font-size: 11px; 
+            font-weight: 700; 
+            text-transform: uppercase; 
+            margin-bottom: 20px; 
+            letter-spacing: 2px;
+        }
+        .win-price { 
+            font-size: 16px; 
+            color: #fff; 
+            margin-bottom: 20px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 4px; 
+            font-weight: 800;
+            text-shadow: 0 0 15px rgba(255, 200, 50, 0.4);
+        }
 
         /* Тост */
         .toast {
@@ -503,7 +697,7 @@
             bottom: 90px;
             left: 50%;
             transform: translateX(-50%) translateY(20px);
-            background: #1f2e31;
+            background: linear-gradient(145deg, #1f2e31, #162326);
             border: 1px solid #3a5458;
             padding: 12px 20px;
             border-radius: 12px;
@@ -514,10 +708,37 @@
             transition: 0.3s;
             z-index: 200;
             pointer-events: none;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5), 0 0 20px rgba(100, 255, 200, 0.05);
         }
         .toast.show {
             transform: translateX(-50%) translateY(0);
             opacity: 1;
+        }
+
+        /* Неоновые акценты */
+        .neon-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            border-radius: inherit;
+            background: radial-gradient(circle at 50% 0%, rgba(100, 255, 200, 0.05) 0%, transparent 60%);
+        }
+
+        .case-main-card .neon-glow {
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .case-main-card:hover .neon-glow {
+            opacity: 1;
+        }
+
+        /* Стили для заголовка модалки второго кейса */
+        .modal-title-paid {
+            text-shadow: 0 0 15px rgba(255, 200, 50, 0.4) !important;
         }
     </style>
 </head>
@@ -527,7 +748,7 @@
         <!-- Шапка -->
         <div class="top-bar">
             <button class="back-btn">←</button>
-            <div class="title">GIFTOR</div>
+            <div class="title">JONO</div>
             <div class="actions">
                 <span>⌄</span>
                 <span>⋮</span>
@@ -538,7 +759,7 @@
         <div class="header">
             <div class="balance-pill">
                 <span class="santa-hat">🎅</span>
-                ⭐️ <span id="balanceValue">4.00</span>
+                ⭐️ <span id="balanceValue">0.00</span>
                 <div class="plus-btn">+</div>
             </div>
             <div class="profile-avatar">👤</div>
@@ -557,46 +778,35 @@
         </div>
         <div class="garland-line"></div>
 
-        <!-- Слайдер кейсов (Главная страница) -->
+        <!-- Слайдер кейсов -->
         <div class="cases-slider">
-            <!-- Кейс 1 -->
-            <div class="case-main-card" onclick="openCaseModal('free')">
+            <!-- Кейс 1: Бесплатный -->
+            <div class="case-main-card" onclick="openCasePreview('free')">
+                <div class="neon-glow"></div>
                 <div class="santa-hat" style="top: -15px; left: 10px; font-size: 24px;">🎅</div>
                 <div class="case-image">🎁</div>
-                <div class="open-action-btn">Открывается</div>
-                <button class="demo-btn" style="margin-top:10px; width:100%;">Демо</button>
+                <div class="open-action-btn">Бесплатно</div>
             </div>
 
-            <!-- Кейс 2 (Центральный) -->
-            <div class="case-main-card" style="border-color: #3a5458;">
+            <!-- Кейс 2: Платный (100 ⭐) -->
+            <div class="case-main-card" onclick="openCasePreview('paid')">
+                <div class="neon-glow"></div>
                 <div class="case-center-logo">★</div>
-                <div class="open-action-btn" style="margin-top:20px;">Открыть</div>
+                <div class="open-action-btn" style="margin-top:20px; background: linear-gradient(145deg, #b8922a, #8a6d1f); border-color: rgba(255, 200, 50, 0.3);">100 ⭐️</div>
             </div>
 
-            <!-- Кейс 3 -->
+            <!-- Кейс 3: Декоративный -->
             <div class="case-main-card">
+                <div class="neon-glow"></div>
                 <div class="case-percent">+14%</div>
-                <div class="open-action-btn" style="background: #6496ff;">Бонус</div>
+                <div class="open-action-btn" style="background: linear-gradient(145deg, #6496ff, #4a6fc4); border-color: rgba(100, 150, 255, 0.3);">Бонус</div>
             </div>
         </div>
 
         <div style="display: flex; justify-content: center; gap: 6px; margin-bottom: 20px;">
-            <div style="width: 6px; height: 6px; background: #a12b36; border-radius: 50%;"></div>
-            <div style="width: 6px; height: 6px; background: #a12b36; border-radius: 50%;"></div>
-            <div style="width: 6px; height: 6px; background: #a12b36; border-radius: 50%;"></div>
-        </div>
-
-        <!-- Возможные призы -->
-        <div class="prizes-panel">
-            <div class="prizes-title">Возможные призы</div>
-            <div class="prizes-grid">
-                <div class="prize-item">🎒</div>
-                <div class="prize-item">🦩</div>
-                <div class="prize-item" style="background: linear-gradient(180deg, #162326 0%, #2a1632 100%);"></div>
-                <div class="prize-item">🍭</div>
-                <div class="prize-item" style="background: #e5e8d9; color: #121d1f;">★</div>
-                <div class="prize-item">🏆</div>
-            </div>
+            <div style="width: 6px; height: 6px; background: #a12b36; border-radius: 50%; box-shadow: 0 0 8px rgba(161, 43, 54, 0.6);"></div>
+            <div style="width: 6px; height: 6px; background: #a12b36; border-radius: 50%; box-shadow: 0 0 8px rgba(161, 43, 54, 0.6);"></div>
+            <div style="width: 6px; height: 6px; background: #a12b36; border-radius: 50%; box-shadow: 0 0 8px rgba(161, 43, 54, 0.6);"></div>
         </div>
     </div>
 
@@ -628,16 +838,16 @@
     <div class="modal-overlay" id="modalOverlay">
         <div class="modal" id="modalContent">
             
-            <div id="mainModal">
-                <h2 id="modalTitle">Открыть кейс</h2>
-                <p id="modalSubtitle">Возможные дропы:</p>
-
-                <div class="drop-preview" id="dropPreview"></div>
-
-                <button class="btn btn-open" id="openCaseBtn" onclick="startOpening()">Открыть</button>
+            <!-- Экран предпросмотра (новый) -->
+            <div id="previewScreen">
+                <h2 id="previewTitle">Открыть кейс</h2>
+                <p id="previewSubtitle">Что может выпасть:</p>
+                <div class="drop-preview-list" id="dropPreviewList"></div>
+                <button class="btn btn-open" id="previewOpenBtn" onclick="startOpening()">Открыть</button>
                 <button class="btn btn-close" onclick="closeModal()">Отмена</button>
             </div>
 
+            <!-- Экран выигрыша -->
             <div class="win-screen" id="winScreen">
                 <div class="win-icon" id="winIcon">⭐️</div>
                 <div class="win-title" id="winName">Звезды</div>
@@ -651,25 +861,34 @@
     <div class="toast" id="toast">Уведомление</div>
 
     <script>
-        // --- КОНФИГУРАЦИЯ (Только звезды) ---
+        // ============================================================
+        //  КОНФИГУРАЦИЯ (только звезды)
+        // ============================================================
         const CONFIG = {
-            startingBalance: 4.00, // Баланс со скриншота
-            freeCooldown: 24 * 60 * 60 * 1000, 
-            paidPrice: 125,
+            startingBalance: 4.00,
+            freeCooldown: 24 * 60 * 60 * 1000, // 24 часа
+            paidPrice: 100,
+
+            // Бесплатный кейс — обычные шансы
             freeDrops: [
-                { icon: '⭐️', name: '1 Звезда', rarity: 'common', value: 1 },
-                { icon: '⭐️', name: '5 Звезд', rarity: 'common', value: 5 },
-                { icon: '⭐️', name: '15 Звезд', rarity: 'rare', value: 15 },
-                { icon: '⭐️', name: '50 Звезд', rarity: 'epic', value: 50 },
-                { icon: '🌟', name: '100 Звезд', rarity: 'legend', value: 100 },
+                { icon: '⭐️', name: '1 Звезда',   rarity: 'common', value: 1,   chance: 40 },
+                { icon: '⭐️', name: '5 Звёзд',    rarity: 'common', value: 5,   chance: 25 },
+                { icon: '⭐️', name: '15 Звёзд',   rarity: 'rare',   value: 15,  chance: 20 },
+                { icon: '⭐️', name: '20 Звёзд',   rarity: 'epic',   value: 50,  chance: 10 },
+                { icon: '🌟', name: '50 Звёзд',  rarity: 'legend', value: 100, chance: 5  },
             ],
+
+            // Платный кейс (100 ⭐) — «как в реальном казино», дроп получше
             paidDrops: [
-                { icon: '⭐️', name: '25 Звезд', rarity: 'common', value: 25 },
-                { icon: '⭐️', name: '50 Звезд', rarity: 'common', value: 50 },
-                { icon: '⭐️', name: '150 Звезд', rarity: 'rare', value: 150 },
-                { icon: '🌟', name: '500 Звезд', rarity: 'epic', value: 500 },
-                { icon: '🌠', name: '1000 Звезд', rarity: 'legend', value: 1000 },
+                { icon: '⭐️', name: '20 Звёзд',   rarity: 'common', value: 50,   chance: 30 },
+                { icon: '⭐️', name: '50 Звёзд',  rarity: 'common', value: 100,  chance: 25 },
+                { icon: '⭐️', name: '70 Звёзд',  rarity: 'rare',   value: 200,  chance: 20 },
+                { icon: '⭐️', name: '100 Звёзд',  rarity: 'rare',   value: 500,  chance: 12 },
+                { icon: '🌟', name: '150 Звёзд', rarity: 'epic',   value: 1000, chance: 8  },
+                { icon: '⭐', name: '200 Звёзд', rarity: 'legend', value: 5000, chance: 4  },
+                { icon: '💫', name: '250 Звёзд',rarity: 'legend', value: 10000,chance: 1  },
             ],
+
             rarityColors: {
                 common: '#5d7578',
                 rare: '#6496ff',
@@ -678,15 +897,21 @@
             }
         };
 
+        // ============================================================
+        //  СОСТОЯНИЕ
+        // ============================================================
         let state = {
             balance: CONFIG.startingBalance,
             lastFreeOpen: null,
             isOpening: false,
-            currentCaseType: null,
+            currentCaseType: null, // 'free' | 'paid'
         };
 
+        // ============================================================
+        //  ИНИЦИАЛИЗАЦИЯ
+        // ============================================================
         function init() {
-            const saved = localStorage.getItem('giftorCloneState');
+            const saved = localStorage.getItem('giftorNeonState');
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
@@ -706,7 +931,7 @@
         }
 
         function saveState() {
-            localStorage.setItem('giftorCloneState', JSON.stringify({
+            localStorage.setItem('giftorNeonState', JSON.stringify({
                 balance: state.balance,
                 lastFreeOpen: state.lastFreeOpen,
             }));
@@ -723,71 +948,127 @@
         }
 
         function updateTimers() {
-            // Убрал таймер с главного экрана, так как на скрине его нет, 
-            // но логику оставил для проверки
+            // таймер не отображается, но логика проверки используется в openCasePreview
         }
 
-        function openCaseModal(type) {
+        // ============================================================
+        //  ОТКРЫТИЕ ПРЕДПРОСМОТРА (модальное окно)
+        // ============================================================
+        function openCasePreview(type) {
             if (state.isOpening) return;
 
-            if (type === 'free') {
-                if (state.lastFreeOpen) {
-                    const elapsed = Date.now() - state.lastFreeOpen;
-                    if (elapsed < CONFIG.freeCooldown) {
-                        showToast('⏳ Кейс ещё не готов!');
-                        return;
-                    }
+            // Проверка кулдауна для бесплатного кейса
+            if (type === 'free' && state.lastFreeOpen) {
+                const elapsed = Date.now() - state.lastFreeOpen;
+                if (elapsed < CONFIG.freeCooldown) {
+                    const remaining = CONFIG.freeCooldown - elapsed;
+                    const hours = Math.floor(remaining / (1000 * 60 * 60));
+                    const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+                    showToast(`⏳ Бесплатный кейс будет доступен через ${hours}ч ${minutes}м`);
+                    return;
                 }
             }
 
-            if (type === 'paid') {
-                if (state.balance < CONFIG.paidPrice) {
-                    showToast('❌ Недостаточно звезд!');
-                    return;
-                }
+            // Проверка баланса для платного кейса
+            if (type === 'paid' && state.balance < CONFIG.paidPrice) {
+                showToast('❌ Недостаточно звёзд! Нужно ' + CONFIG.paidPrice + ' ⭐️');
+                return;
             }
 
             state.currentCaseType = type;
             const drops = type === 'free' ? CONFIG.freeDrops : CONFIG.paidDrops;
 
-            document.getElementById('modalTitle').textContent = type === 'free' ? 'Бесплатный кейс' : 'Кейс FLOOR';
-            document.getElementById('modalSubtitle').textContent = 'Возможные дропы:';
-            
-            const preview = document.getElementById('dropPreview');
-            preview.innerHTML = '';
+            // Заголовок
+            const titleEl = document.getElementById('previewTitle');
+            if (type === 'free') {
+                titleEl.textContent = 'Бесплатный кейс';
+                titleEl.classList.remove('modal-title-paid');
+            } else {
+                titleEl.textContent = 'Премиум кейс';
+                titleEl.classList.add('modal-title-paid');
+            }
+
+            // Построение списка дропов с шансами
+            const listEl = document.getElementById('dropPreviewList');
+            listEl.innerHTML = '';
             drops.forEach(drop => {
-                const div = document.createElement('div');
-                div.className = `drop-icon ${drop.rarity}`;
-                div.innerHTML = `${drop.icon}`;
-                div.title = drop.name;
-                preview.appendChild(div);
+                const row = document.createElement('div');
+                row.className = 'drop-preview-row';
+
+                const iconDiv = document.createElement('div');
+                iconDiv.className = `drop-preview-icon ${drop.rarity}`;
+                iconDiv.textContent = drop.icon;
+
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'drop-preview-info';
+                infoDiv.innerHTML = `
+                    <div class="drop-preview-name">${drop.name}</div>
+                    <div class="drop-preview-chance">Шанс: <span>${drop.chance}%</span></div>
+                `;
+
+                const valueDiv = document.createElement('div');
+                valueDiv.className = 'drop-preview-value';
+                valueDiv.textContent = `+${drop.value} ⭐️`;
+
+                row.appendChild(iconDiv);
+                row.appendChild(infoDiv);
+                row.appendChild(valueDiv);
+                listEl.appendChild(row);
             });
 
-            const openBtn = document.getElementById('openCaseBtn');
+            // Настройка кнопки открытия
+            const openBtn = document.getElementById('previewOpenBtn');
             openBtn.disabled = false;
-            openBtn.textContent = type === 'free' ? 'Открыть бесплатно' : `Открыть за ${CONFIG.paidPrice} ⭐️`;
+            openBtn.textContent = type === 'free' 
+                ? 'Открыть бесплатно' 
+                : `Открыть за ${CONFIG.paidPrice} ⭐️`;
 
-            document.getElementById('mainModal').style.display = 'block';
+            // Показ экрана предпросмотра
+            document.getElementById('previewScreen').style.display = 'block';
             document.getElementById('winScreen').classList.remove('active');
             document.getElementById('modalOverlay').classList.add('active');
+
+            // Удаляем старую рулетку, если осталась
+            const oldRoulette = document.querySelector('.roulette-container');
+            if (oldRoulette) oldRoulette.remove();
         }
 
+        // ============================================================
+        //  ЗАКРЫТИЕ МОДАЛЬНОГО ОКНА
+        // ============================================================
         function closeModal() {
             if (state.isOpening) return;
             document.getElementById('modalOverlay').classList.remove('active');
-            document.getElementById('mainModal').style.display = 'block'; 
+            document.getElementById('previewScreen').style.display = 'block';
             state.currentCaseType = null;
-            
+
             const roulette = document.querySelector('.roulette-container');
             if (roulette) roulette.remove();
         }
 
+        // ============================================================
+        //  ЛОГИКА ОТКРЫТИЯ (взвешенный случайный выбор)
+        // ============================================================
+        function pickWeightedRandom(drops) {
+            const totalChance = drops.reduce((sum, d) => sum + d.chance, 0);
+            let roll = Math.random() * totalChance;
+            for (const drop of drops) {
+                roll -= drop.chance;
+                if (roll <= 0) return drop;
+            }
+            return drops[drops.length - 1];
+        }
+
+        // ============================================================
+        //  ЗАПУСК АНИМАЦИИ ОТКРЫТИЯ
+        // ============================================================
         function startOpening() {
             if (state.isOpening || !state.currentCaseType) return;
 
             const type = state.currentCaseType;
             const drops = type === 'free' ? CONFIG.freeDrops : CONFIG.paidDrops;
 
+            // Проверка баланса (повторная, для надёжности)
             if (type === 'paid') {
                 if (state.balance < CONFIG.paidPrice) {
                     showToast('❌ Недостаточно средств!');
@@ -797,26 +1078,31 @@
             }
 
             state.isOpening = true;
-            document.getElementById('openCaseBtn').disabled = true;
+            document.getElementById('previewOpenBtn').disabled = true;
 
-            const winnerIndex = Math.floor(Math.random() * drops.length);
-            const winner = drops[winnerIndex];
+            // Выбор победителя по шансам
+            const winner = pickWeightedRandom(drops);
 
+            // Построение рулетки (30 элементов, победитель на позиции 25)
             const totalItems = 30;
             const winnerPosition = 25;
             const items = [];
             for (let i = 0; i < totalItems; i++) {
-                if (i === winnerPosition) items.push(winner);
-                else items.push(drops[Math.floor(Math.random() * drops.length)]);
+                if (i === winnerPosition) {
+                    items.push(winner);
+                } else {
+                    items.push(pickWeightedRandom(drops)); // случайный из тех же дропов
+                }
             }
 
+            // Создание DOM рулетки
             const track = document.createElement('div');
             track.className = 'roulette-track';
             track.id = 'rouletteTrack';
-            
+
             items.forEach(item => {
                 const el = document.createElement('div');
-                el.className = 'roulette-item';
+                el.className = `roulette-item rarity-${item.rarity}`;
                 el.innerHTML = `${item.icon}<span>${item.name}</span>`;
                 track.appendChild(el);
             });
@@ -826,7 +1112,8 @@
             rouletteContainer.innerHTML = '<div class="roulette-pointer"></div>';
             rouletteContainer.appendChild(track);
 
-            document.getElementById('mainModal').style.display = 'none';
+            // Скрываем экран предпросмотра, показываем рулетку
+            document.getElementById('previewScreen').style.display = 'none';
             
             const oldRoulette = document.querySelector('.roulette-container');
             if (oldRoulette) oldRoulette.remove();
@@ -834,22 +1121,25 @@
             const modal = document.getElementById('modalContent');
             modal.insertBefore(rouletteContainer, modal.firstChild);
 
+            // Расчёт позиции для остановки
             const containerWidth = rouletteContainer.offsetWidth || 320;
-            const itemWidth = 80;
+            const itemWidth = 85;
             const centerOffset = containerWidth / 2;
             const targetPosition = winnerPosition * itemWidth + itemWidth / 2;
             const finalTranslate = -(targetPosition - centerOffset);
-            const randomOffset = (Math.random() - 0.5) * 40; 
+            const randomOffset = (Math.random() - 0.5) * 30;
 
+            // Запуск анимации
             track.style.transform = 'translateX(0)';
             track.style.transition = 'none';
-            void track.offsetWidth; 
+            void track.offsetWidth; // форсируем reflow
 
             setTimeout(() => {
-                track.style.transition = 'transform 4s cubic-bezier(0.15, 0.85, 0.25, 1)';
+                track.style.transition = 'transform 4.5s cubic-bezier(0.12, 0.8, 0.2, 1)';
                 track.style.transform = `translateX(${finalTranslate + randomOffset}px)`;
             }, 50);
 
+            // Завершение анимации
             setTimeout(() => {
                 if (type === 'free') {
                     state.lastFreeOpen = Date.now();
@@ -863,9 +1153,12 @@
                     showWinScreen(winner);
                 }, 400);
 
-            }, 4200);
+            }, 4700);
         }
 
+        // ============================================================
+        //  ЭКРАН ВЫИГРЫША
+        // ============================================================
         function showWinScreen(winner) {
             document.getElementById('winIcon').textContent = winner.icon;
             document.getElementById('winName').textContent = winner.name;
@@ -874,26 +1167,32 @@
             const rarityEl = document.getElementById('winRarity');
             rarityEl.textContent = winner.rarity.toUpperCase();
             rarityEl.style.color = CONFIG.rarityColors[winner.rarity] || '#fff';
+            rarityEl.style.textShadow = `0 0 15px ${CONFIG.rarityColors[winner.rarity] || '#fff'}44`;
 
             document.getElementById('winScreen').classList.add('active');
-            document.getElementById('mainModal').style.display = 'none';
+            document.getElementById('previewScreen').style.display = 'none';
             
             state.isOpening = false;
         }
 
+        // ============================================================
+        //  ТОСТ
+        // ============================================================
         let toastTimeout;
         function showToast(msg) {
             const toast = document.getElementById('toast');
             toast.textContent = msg;
             toast.classList.add('show');
             clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => toast.classList.remove('show'), 2500);
+            toastTimeout = setTimeout(() => toast.classList.remove('show'), 2800);
         }
 
+        // Закрытие по клику на оверлей
         document.getElementById('modalOverlay').addEventListener('click', (e) => {
             if (e.target === e.currentTarget && !state.isOpening) closeModal();
         });
 
+        // Запуск
         init();
     </script>
 </body>
