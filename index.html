@@ -34,7 +34,6 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; overflow: hidden; }
-
 body {
   background: #040810;
   font-family: var(--font-display);
@@ -77,7 +76,6 @@ body {
 }
 @media (min-width: 500px) { .app { border-radius: 4px; height: 92vh; } }
 
-/* ШАПКА */
 .header {
   display: flex; align-items: center; justify-content: space-between;
   padding: 22px 20px 14px;
@@ -111,7 +109,6 @@ body {
 }
 .balance-num { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--gold); letter-spacing: -0.5px; }
 
-/* КОНТЕНТ */
 .content {
   flex: 1; overflow-y: auto; overflow-x: hidden;
   padding: 20px 18px 100px;
@@ -132,7 +129,6 @@ body {
 .section-head h2 { font-size: 22px; font-weight: 700; color: var(--ink); }
 .section-head .code { font-family: var(--font-mono); font-size: 9px; letter-spacing: 1.5px; color: var(--ink-faint); text-transform: uppercase; }
 
-/* ЛИДЕРБОРД */
 .leader-list { display: flex; flex-direction: column; gap: 1px; }
 .leader-row {
   display: flex; align-items: center; gap: 14px;
@@ -152,7 +148,6 @@ body {
 .leader-empty { padding: 30px; text-align: center; font-family: var(--font-mono); font-size: 11px; color: var(--ink-dim); line-height: 1.7; }
 .leader-empty .big { display: block; font-size: 36px; margin-bottom: 10px; }
 
-/* ИГРЫ */
 .games-grid {
   display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
   background: var(--line); border: 1px solid var(--line);
@@ -164,7 +159,8 @@ body {
   cursor: pointer; transition: background 0.2s;
 }
 .game-tile:hover { background: var(--surface-3); }
-.glyph { font-size: 36px; line-height: 1; }
+.glyph { font-size: 36px; line-height: 1; display: flex; align-items: center; justify-content: center; width: 100%; }
+.glyph img { width: 52px; height: 52px; object-fit: contain; }
 .g-title { font-size: 14px; font-weight: 600; color: var(--ink); }
 .g-odds { font-family: var(--font-mono); font-size: 10px; color: var(--ink-dim); }
 .game-tile .g-play {
@@ -173,7 +169,6 @@ body {
 }
 .game-tile.disabled { opacity: 0.4; pointer-events: none; filter: grayscale(1); }
 
-/* МОДАЛКА ИГРЫ */
 .game-modal-overlay {
   position: fixed; inset: 0; z-index: 90;
   background: rgba(4, 8, 16, 0.92);
@@ -203,8 +198,9 @@ body {
   border: 1px solid var(--line-bright);
   clip-path: var(--cut-sm);
   display: flex; align-items: center; justify-content: center;
-  font-size: 24px;
+  font-size: 24px; overflow: hidden;
 }
+.gm-head .gm-icon img { width: 100%; height: 100%; object-fit: contain; }
 .gm-head .gm-info { flex: 1; }
 .gm-head .gm-label { font-family: var(--font-mono); font-size: 9px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 1.5px; }
 .gm-head .gm-title { font-size: 17px; font-weight: 700; color: var(--ink); }
@@ -229,7 +225,6 @@ body {
   perspective: 1000px;
 }
 
-/* КУБИК */
 .dice-3d { width: 110px; height: 110px; position: relative; transform-style: preserve-3d; transition: transform 1.6s cubic-bezier(0.3, 0.1, 0.4, 1); }
 .dice-face {
   position: absolute; width: 110px; height: 110px;
@@ -252,7 +247,6 @@ body {
 .dice-face.top    { transform: rotateX(90deg) translateZ(55px); }
 .dice-face.bottom { transform: rotateX(-90deg) translateZ(55px); }
 
-/* МОНЕТКА */
 .coin-wrap { width: 110px; height: 110px; position: relative; transform-style: preserve-3d; transition: transform 1.8s cubic-bezier(0.3, 0.1, 0.4, 1); }
 .coin-face {
   position: absolute; width: 110px; height: 110px; border-radius: 50%;
@@ -265,11 +259,9 @@ body {
 .coin-front { transform: translateZ(4px); }
 .coin-back  { transform: rotateY(180deg) translateZ(4px); }
 
-/* СЛОТЫ */
 .slots-machine { display: flex; gap: 8px; padding: 20px; background: linear-gradient(180deg, #1a2240, #0a1225); border: 2px solid var(--line-bright); border-radius: 6px; }
 .slot-cell { width: 70px; height: 88px; background: var(--surface); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 40px; border-radius: 3px; }
 
-/* РУЛЕТКА */
 .roulette-wheel-wrap { position: relative; width: 230px; height: 230px; display: flex; align-items: center; justify-content: center; }
 .roulette-wheel {
   width: 100%; height: 100%; border-radius: 50%;
@@ -292,7 +284,6 @@ body {
 .roulette-pointer { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); font-size: 22px; color: var(--warm); z-index: 5; }
 .roulette-ball { position: absolute; width: 14px; height: 14px; background: radial-gradient(circle at 30% 30%, #fff, #ccc); border-radius: 50%; top: 50%; left: 50%; margin: -7px 0 0 -7px; transition: transform 4.5s cubic-bezier(0.15, 0.6, 0.2, 1); z-index: 3; }
 
-/* РАКЕТКА */
 .rocket-stage {
   position: relative;
   width: 100%;
@@ -417,18 +408,13 @@ body {
 .rocket-hist-chip.high   { color: var(--warm); border-color: rgba(255,184,107,0.5); background: rgba(255,184,107,0.08); }
 .rocket-hist-chip.crash  { color: var(--red); border-color: rgba(255,122,138,0.5); background: rgba(255,122,138,0.08); }
 
-/* МИНЫ */
 .mines-stage {
   padding: 16px;
   background: radial-gradient(ellipse at 50% 50%, #0a1225, #040810);
   border-radius: 6px;
   border: 1px solid var(--line);
 }
-.mines-mine-count {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 14px;
-}
+.mines-mine-count { display: flex; gap: 6px; margin-bottom: 14px; }
 .mines-count-btn {
   flex: 1;
   background: var(--surface-2);
@@ -441,17 +427,9 @@ body {
   transition: all 0.15s;
   clip-path: var(--cut-sm);
 }
-.mines-count-btn.active {
-  background: var(--warm);
-  color: var(--surface);
-  border-color: var(--warm);
-}
+.mines-count-btn.active { background: var(--warm); color: var(--surface); border-color: var(--warm); }
 .mines-count-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.mines-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 7px;
-}
+.mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
 .mine-tile {
   aspect-ratio: 1;
   background: linear-gradient(145deg, var(--surface-3), var(--surface));
@@ -505,11 +483,7 @@ body {
   font-size: 11px;
   color: var(--ink-dim);
 }
-.mines-info .mult {
-  color: var(--warm);
-  font-size: 18px;
-  font-weight: 700;
-}
+.mines-info .mult { color: var(--warm); font-size: 18px; font-weight: 700; }
 .mines-cashout {
   margin-top: 12px;
   width: 100%;
@@ -525,7 +499,6 @@ body {
 }
 .mines-cashout.show { display: block; animation: pageIn 0.3s ease; }
 
-/* Общие */
 .gm-bet-row { display: flex; gap: 8px; }
 .gm-input {
   flex: 1;
@@ -582,7 +555,6 @@ body {
   text-align: center;
 }
 
-/* КЕЙСЫ */
 .cases-stack { display: flex; flex-direction: column; gap: 12px; }
 .case-card {
   background: var(--surface-2);
@@ -643,8 +615,9 @@ body {
   font-family: var(--font-mono); font-size: 10px; font-weight: 700;
   color: var(--gold);
 }
+.drop-chip .ic { display: flex; align-items: center; justify-content: center; }
+.drop-chip .ic img { width: 18px; height: 18px; object-fit: contain; }
 
-/* МОДАЛКА КЕЙСА */
 .case-overlay {
   position: fixed; inset: 0; z-index: 100;
   background: rgba(2, 4, 10, 0.95);
@@ -659,6 +632,80 @@ body {
   border: 1px solid var(--line-bright);
   overflow: hidden;
 }
+
+.case-confirm-overlay {
+  position: fixed; inset: 0; z-index: 110;
+  background: rgba(2, 4, 10, 0.94);
+  backdrop-filter: blur(14px);
+  display: none; align-items: center; justify-content: center;
+  padding: 16px;
+}
+.case-confirm-overlay.open { display: flex; }
+.case-confirm {
+  width: 100%; max-width: 420px;
+  background: linear-gradient(180deg, #0d1220, #080b14);
+  border: 1px solid var(--line-bright);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  animation: confirmIn 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes confirmIn { from { opacity: 0; transform: translateY(20px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.cc-preview {
+  padding: 26px 20px 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255,184,107,0.08), transparent 70%);
+  border-bottom: 1px solid var(--line);
+}
+.cc-case-img {
+  width: 120px; height: 130px;
+  background: var(--surface);
+  border: 1px solid var(--line-bright);
+  clip-path: var(--cut);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 56px;
+  overflow: hidden;
+}
+.cc-case-img img { width: 100%; height: 100%; object-fit: cover; }
+.cc-title { font-size: 20px; font-weight: 700; color: var(--ink); text-align: center; }
+.cc-price { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 16px; font-weight: 700; color: var(--gold); }
+.cc-price .star-ico { width: 18px; height: 18px; font-size: 11px; }
+.cc-drops-head {
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--ink-faint);
+  padding: 14px 20px 8px;
+}
+.cc-drops {
+  display: flex; flex-direction: column; gap: 1px;
+  padding: 0 20px 16px;
+  max-height: 220px; overflow-y: auto;
+}
+.cc-drop-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px;
+  background: var(--surface-2);
+  border-left: 2px solid var(--cell-color, #6a8ec8);
+}
+.cc-drop-row.rarity-common { --cell-color: #6a8ec8; }
+.cc-drop-row.rarity-rare { --cell-color: #8fb0ff; }
+.cc-drop-row.rarity-epic { --cell-color: #ffb86b; }
+.cc-drop-row.rarity-legend { --cell-color: #ff7a8a; }
+.cc-drop-icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.cc-drop-icon img { width: 32px; height: 32px; object-fit: contain; }
+.cc-drop-name { flex: 1; font-size: 12px; font-weight: 600; color: var(--ink); }
+.cc-drop-chance { font-family: var(--font-mono); font-size: 10px; color: var(--ink-faint); }
+.cc-drop-val { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--gold); }
+.cc-actions { display: flex; gap: 1px; background: var(--line); border-top: 1px solid var(--line); }
+.cc-btn {
+  flex: 1; background: var(--surface-2); border: none; cursor: pointer;
+  padding: 16px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.cc-btn.primary { background: var(--warm); color: var(--surface); }
+.cc-btn.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
 .cs2-head {
   display: flex; align-items: center; gap: 12px;
   padding: 18px 20px 14px;
@@ -712,7 +759,8 @@ body {
 .cs2-cell.rarity-rare { --cell-color: #8fb0ff; }
 .cs2-cell.rarity-epic { --cell-color: #ffb86b; }
 .cs2-cell.rarity-legend { --cell-color: #ff7a8a; }
-.cs2-cell .ic { font-size: 32px; }
+.cs2-cell .ic { font-size: 32px; display: flex; align-items: center; justify-content: center; }
+.cs2-cell .ic img { width: 46px; height: 46px; object-fit: contain; }
 .cs2-cell .vl { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--ink); }
 .cs2-cell.winner { border-color: var(--warm); box-shadow: inset 0 0 30px rgba(255, 184, 107, 0.3); animation: winnerPulse 1.2s infinite; }
 @keyframes winnerPulse { 0%, 100% { box-shadow: inset 0 0 20px rgba(255,184,107,0.2); } 50% { box-shadow: inset 0 0 40px rgba(255,184,107,0.4); } }
@@ -738,7 +786,6 @@ body {
 .cs2-btn.primary { background: var(--warm); color: var(--surface); }
 .cs2-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 
-/* ПРОФИЛЬ */
 .profile-hero {
   background: var(--surface-2);
   border: 1px solid var(--line);
@@ -785,7 +832,6 @@ body {
   padding: 14px; cursor: pointer; clip-path: var(--cut-btn);
 }
 
-/* НАВИГАЦИЯ */
 .dock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 40; pointer-events: none; }
 .dock-inner { pointer-events: auto; display: flex; background: var(--surface); border-top: 1px solid var(--line); padding: 6px 8px; gap: 1px; }
 .dock-btn {
@@ -798,7 +844,6 @@ body {
 .dock-btn .lb { font-family: var(--font-mono); font-size: 8px; letter-spacing: 1px; text-transform: uppercase; }
 .dock-btn.active { background: var(--surface-3); color: var(--warm); }
 
-/* ТОСТ */
 .toast {
   position: fixed; bottom: 100px; left: 50%;
   transform: translateX(-50%) translateY(12px);
@@ -816,7 +861,90 @@ body {
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* АДМИН */
+.login-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: radial-gradient(ellipse at 50% 0%, rgba(60,100,180,0.25), transparent 60%), #040810;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.login-overlay.hidden { display: none; }
+.login-box {
+  width: 100%; max-width: 380px;
+  background: linear-gradient(180deg, #0d1220, #080b14);
+  border: 1px solid var(--line-bright);
+  padding: 34px 24px 28px;
+  display: flex; flex-direction: column; gap: 18px;
+  clip-path: var(--cut);
+  box-shadow: 0 0 80px rgba(80,120,200,0.2);
+  animation: confirmIn 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.login-logo {
+  text-align: center;
+  font-size: 44px;
+  margin-bottom: 4px;
+  filter: drop-shadow(0 0 20px rgba(255,184,107,0.5));
+}
+.login-title {
+  text-align: center;
+  font-size: 22px; font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.5px;
+}
+.login-sub {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  line-height: 1.6;
+  margin-bottom: 6px;
+}
+.login-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-bottom: -10px;
+}
+.login-input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line-bright);
+  padding: 14px 16px;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  outline: none;
+  clip-path: var(--cut-sm);
+  transition: border-color 0.2s;
+}
+.login-input:focus { border-color: var(--warm); }
+.login-input::placeholder { color: var(--ink-faint); font-weight: 400; }
+.login-btn {
+  width: 100%;
+  background: var(--warm);
+  border: none; cursor: pointer;
+  color: var(--surface);
+  font-family: var(--font-display);
+  font-size: 14px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 16px;
+  clip-path: var(--cut-btn);
+  transition: background 0.2s;
+}
+.login-btn:hover { background: var(--warm-strong); }
+.login-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.login-error {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--red);
+  text-align: center;
+  min-height: 14px;
+}
+
 .admin-overlay {
   position: fixed; inset: 0; z-index: 300;
   background: rgba(2, 4, 10, 0.98);
@@ -949,6 +1077,80 @@ body {
   clip-path: var(--cut-sm);
 }
 .admin-upload-label input[type="file"] { display: none; }
+.admin-thumb {
+  width: 48px; height: 48px; flex-shrink: 0;
+  background: var(--surface-3);
+  border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; overflow: hidden;
+  clip-path: var(--cut-sm);
+}
+.admin-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.admin-drop-grid { display: flex; flex-direction: column; gap: 1px; }
+.admin-drop-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px;
+  background: var(--surface);
+  border-left: 2px solid var(--cell-color, #6a8ec8);
+  flex-wrap: wrap;
+}
+.admin-drop-item.rarity-common { --cell-color: #6a8ec8; }
+.admin-drop-item.rarity-rare { --cell-color: #8fb0ff; }
+.admin-drop-item.rarity-epic { --cell-color: #ffb86b; }
+.admin-drop-item.rarity-legend { --cell-color: #ff7a8a; }
+.admin-drop-item .adi-icon {
+  width: 36px; height: 36px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  background: var(--surface-3);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.admin-drop-item .adi-icon img { width: 100%; height: 100%; object-fit: contain; }
+.admin-drop-item .adi-info { flex: 1; min-width: 0; }
+.admin-drop-item .adi-name { font-size: 11px; font-weight: 600; color: var(--ink); }
+.admin-drop-item .adi-meta { font-family: var(--font-mono); font-size: 9px; color: var(--ink-faint); }
+.admin-drop-item .adi-actions { display: flex; gap: 3px; flex-wrap: wrap; }
+.admin-mini-btn {
+  background: var(--surface-3);
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  font-family: var(--font-mono); font-size: 9px; font-weight: 700;
+  padding: 5px 8px; cursor: pointer;
+  clip-path: var(--cut-sm);
+  white-space: nowrap;
+}
+.admin-mini-btn:hover { color: var(--ink); background: var(--surface-4); }
+.admin-mini-btn.danger { color: var(--red); border-color: rgba(255,122,138,0.3); }
+.admin-text-edit {
+  display: flex; gap: 4px; width: 100%; margin-top: 6px;
+}
+.admin-text-edit input {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px; font-weight: 700;
+  padding: 6px 8px;
+  outline: none;
+  clip-path: var(--cut-sm);
+  min-width: 0;
+}
+.admin-drops-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  flex-wrap: wrap;
+}
+.admin-drops-item .di-time { color: var(--ink-faint); white-space: nowrap; }
+.admin-drops-item .di-user { color: var(--gold); font-weight: 700; }
+.admin-drops-item .di-case { color: var(--accent); }
+.admin-drops-item .di-what { color: var(--warm); font-weight: 700; }
+.admin-drops-item .di-val { color: var(--green); margin-left: auto; }
 
 @media (max-height: 700px) {
   .rocket-stage { height: 220px; }
@@ -961,6 +1163,18 @@ body {
 <div id="space-bg"><canvas id="stars-canvas"></canvas></div>
 <div class="frost-overlay"></div>
 <div class="grid-overlay"></div>
+
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <div class="login-logo">⭐</div>
+    <div class="login-title">JonoStars</div>
+    <div class="login-sub">Введи свой ЮЗ из JonoGram</div>
+    <div class="login-label">Твой юзернейм</div>
+    <input type="text" class="login-input" id="loginInput" placeholder="@username" autocomplete="off" spellcheck="false">
+    <div class="login-error" id="loginError"></div>
+    <button class="login-btn" id="loginBtn">Войти</button>
+  </div>
+</div>
 
 <div class="app" id="app">
   <div class="header">
@@ -986,12 +1200,12 @@ body {
     <div class="tab-page" id="page-games">
       <div class="section-head"><h2>Игры</h2><span class="code">CASINO / 06</span></div>
       <div class="games-grid" id="gamesGrid">
-        <div class="game-tile" data-game="dice"><div class="glyph">🎲</div><div class="g-title">Кубик</div><div class="g-odds">Шанс 16.7%</div><div class="g-play">Играть →</div></div>
-        <div class="game-tile" data-game="coinflip"><div class="glyph">🪙</div><div class="g-title">Монетка</div><div class="g-odds">Шанс 50%</div><div class="g-play">Играть →</div></div>
-        <div class="game-tile" data-game="roulette"><div class="glyph">🎡</div><div class="g-title">Рулетка</div><div class="g-odds">Шанс 48.6%</div><div class="g-play">Играть →</div></div>
-        <div class="game-tile" data-game="slots"><div class="glyph">🍒</div><div class="g-title">Слоты</div><div class="g-odds">Шанс 30%</div><div class="g-play">Играть →</div></div>
-        <div class="game-tile" data-game="rocket"><div class="glyph">🚀</div><div class="g-title">Ракетка</div><div class="g-odds">RTP 93%</div><div class="g-play">Играть →</div></div>
-        <div class="game-tile" data-game="mines"><div class="glyph">💣</div><div class="g-title">Мины</div><div class="g-odds">RTP 97%</div><div class="g-play">Играть →</div></div>
+        <div class="game-tile" data-game="dice"><div class="glyph" data-glyph="dice">🎲</div><div class="g-title">Кубик</div><div class="g-odds">Шанс 16.7%</div><div class="g-play">Играть →</div></div>
+        <div class="game-tile" data-game="coinflip"><div class="glyph" data-glyph="coinflip">🪙</div><div class="g-title">Монетка</div><div class="g-odds">Шанс 50%</div><div class="g-play">Играть →</div></div>
+        <div class="game-tile" data-game="roulette"><div class="glyph" data-glyph="roulette">🎡</div><div class="g-title">Рулетка</div><div class="g-odds">Шанс 48.6%</div><div class="g-play">Играть →</div></div>
+        <div class="game-tile" data-game="slots"><div class="glyph" data-glyph="slots">🍒</div><div class="g-title">Слоты</div><div class="g-odds">Шанс 30%</div><div class="g-play">Играть →</div></div>
+        <div class="game-tile" data-game="rocket"><div class="glyph" data-glyph="rocket">🚀</div><div class="g-title">Ракетка</div><div class="g-odds">RTP 93%</div><div class="g-play">Играть →</div></div>
+        <div class="game-tile" data-game="mines"><div class="glyph" data-glyph="mines">💣</div><div class="g-title">Мины</div><div class="g-odds">RTP 97%</div><div class="g-play">Играть →</div></div>
       </div>
     </div>
 
@@ -1062,6 +1276,22 @@ body {
   </div>
 </div>
 
+<div class="case-confirm-overlay" id="caseConfirmOverlay">
+  <div class="case-confirm">
+    <div class="cc-preview">
+      <div class="cc-case-img" id="ccCaseImg">🎄</div>
+      <div class="cc-title" id="ccTitle">Стартовый</div>
+      <div class="cc-price"><span class="star-ico">★</span><span id="ccPrice">10</span></div>
+    </div>
+    <div class="cc-drops-head">Что может выпасть</div>
+    <div class="cc-drops" id="ccDrops"></div>
+    <div class="cc-actions">
+      <button class="cc-btn secondary" id="ccCancel">Отмена</button>
+      <button class="cc-btn primary" id="ccOpen">Открыть за 10 ★</button>
+    </div>
+  </div>
+</div>
+
 <div class="case-overlay" id="caseOverlay">
   <div class="case-modal">
     <div class="cs2-head">
@@ -1104,40 +1334,53 @@ const DB_KEY = 'jonoStarsDB_v13';
 const PLAYERS_KEY = 'jonoStarsPlayers_v7';
 const ADMIN_CONFIG_KEY = 'jonoStarsAdminConfig_v3';
 const ADMIN_LOG_KEY = 'jonoStarsAdminLog_v3';
+const DROP_LOG_KEY = 'jonoStarsDropLog_v1';
 const ROCKET_HISTORY_KEY = 'jonoStarsRocketHistory_v3';
 const ADMIN_ID = 8263464763;
 const START_BONUS_DEFAULT = 20;
 const DAILY_BONUS_DEFAULT = 10;
+const JONO_USERNAME_KEY = 'jonoStarsUsername';
 
-/* МАТЕМАТИКА РАКЕТКИ — ВЫСОКИЕ ИКСЫ РЕЖЕ */
-const ROCKET_HOUSE_EDGE = 0.07;   // 7% → RTP ~93%
-const ROCKET_ALPHA = 1.8;         // показатель степени (было 1.0) — сильнее давит хвост
-
-/* МАТЕМАТИКА МИН */
-const MINES_HOUSE_EDGE = 0.03;    // 3% → RTP 97%
+const ROCKET_HOUSE_EDGE = 0.07;
+const ROCKET_ALPHA = 1.8;
+const MINES_HOUSE_EDGE = 0.03;
 
 /* ============================================================
-   TELEGRAM
+   TELEGRAM + ЛОГИН
    ============================================================ */
 const tg = window.Telegram?.WebApp;
 let tgUser = null;
-
 if (tg) {
   tg.ready(); tg.expand();
   tg.setBackgroundColor('#040810');
   tg.setHeaderColor('#040810');
-  if (tg.initDataUnsafe?.user) {
-    tgUser = tg.initDataUnsafe.user;
-    const uname = tgUser.username ? '@' + tgUser.username : [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || 'Пилот';
-    document.getElementById('headerUsername').textContent = uname;
-    document.getElementById('profileUsername').textContent = uname;
-    if (tgUser.photo_url) {
-      document.getElementById('headerAvatar').src = tgUser.photo_url;
-      document.getElementById('profileAvatar').src = tgUser.photo_url;
-    } else defaultAvatar();
-  } else defaultAvatar();
-} else defaultAvatar();
+  if (tg.initDataUnsafe?.user) tgUser = tg.initDataUnsafe.user;
+}
 
+let jonoUsername = localStorage.getItem(JONO_USERNAME_KEY) || '';
+const loginOverlay = document.getElementById('loginOverlay');
+const loginInput = document.getElementById('loginInput');
+const loginBtn = document.getElementById('loginBtn');
+const loginError = document.getElementById('loginError');
+
+function showLogin() {
+  loginOverlay.classList.remove('hidden');
+  setTimeout(() => loginInput.focus(), 100);
+}
+function hideLogin() { loginOverlay.classList.add('hidden'); }
+function applyUsernameToUI() {
+  const display = jonoUsername ? '@' + jonoUsername.replace(/^@/, '') : (tgUser
+    ? (tgUser.username ? '@' + tgUser.username : [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || 'Пилот')
+    : 'Космонавт');
+  document.getElementById('headerUsername').textContent = display;
+  document.getElementById('profileUsername').textContent = display;
+  let photo = '';
+  if (tgUser?.photo_url) photo = tgUser.photo_url;
+  if (photo) {
+    document.getElementById('headerAvatar').src = photo;
+    document.getElementById('profileAvatar').src = photo;
+  } else defaultAvatar();
+}
 function defaultAvatar() {
   const ph = 'data:image/svg+xml,' + encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
@@ -1148,9 +1391,32 @@ function defaultAvatar() {
   );
   document.getElementById('headerAvatar').src = ph;
   document.getElementById('profileAvatar').src = ph;
-  document.getElementById('headerUsername').textContent = 'Космонавт';
-  document.getElementById('profileUsername').textContent = 'Космонавт';
 }
+
+loginBtn.addEventListener('click', tryLogin);
+loginInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryLogin(); });
+function tryLogin() {
+  const raw = loginInput.value.trim();
+  const clean = raw.replace(/^@/, '').replace(/\s+/g, '');
+  if (!clean) { loginError.textContent = 'Введи юзернейм'; return; }
+  if (!/^[a-zA-Z0-9_]{3,32}$/.test(clean)) {
+    loginError.textContent = 'Только латиница, цифры и _, от 3 до 32';
+    return;
+  }
+  loginError.textContent = '';
+  jonoUsername = clean;
+  localStorage.setItem(JONO_USERNAME_KEY, clean);
+  hideLogin();
+  applyUsernameToUI();
+  saveToPlayersTable();
+  renderLeaderboard();
+  toast(`Добро пожаловать, @${clean}! 🎄`);
+}
+if (jonoUsername) { hideLogin(); applyUsernameToUI(); }
+else { showLogin(); }
+setTimeout(() => {
+  if (!document.getElementById('headerAvatar').src) defaultAvatar();
+}, 100);
 
 const IS_ADMIN = tgUser && Number(tgUser.id) === ADMIN_ID;
 
@@ -1169,6 +1435,9 @@ function loadAdminConfig() {
   cfg.maintenanceMsg = cfg.maintenanceMsg ?? 'Идут технические работы. Скоро вернёмся!';
   cfg.caseImages = cfg.caseImages ?? {};
   cfg.caseOverrides = cfg.caseOverrides ?? {};
+  cfg.dropImages = cfg.dropImages ?? {};
+  cfg.dropTexts = cfg.dropTexts ?? {}; // { caseId: { idx: { n: '...', v: number } } }
+  cfg.gameImages = cfg.gameImages ?? {};
   cfg.gamesEnabled = cfg.gamesEnabled ?? { dice: true, coinflip: true, roulette: true, slots: true, rocket: true, mines: true };
   cfg.bannedPlayers = cfg.bannedPlayers ?? [];
   cfg.promoText = cfg.promoText ?? '';
@@ -1187,10 +1456,19 @@ function logAdminAction(action) {
   saveAdminLog(log);
 }
 
+/* Лог выбитых предметов */
+function loadDropLog() { try { return JSON.parse(localStorage.getItem(DROP_LOG_KEY) || '[]'); } catch (e) { return []; } }
+function saveDropLog(log) { try { localStorage.setItem(DROP_LOG_KEY, JSON.stringify(log.slice(-300))); } catch (e) {} }
+function logDropEvent(entry) {
+  const log = loadDropLog();
+  log.push(entry);
+  saveDropLog(log);
+}
+
 /* ============================================================
    БАЗА
    ============================================================ */
-const USER_ID = tgUser?.id || 'guest_' + Math.random().toString(36).slice(2, 9);
+const USER_ID = jonoUsername ? 'jono_' + jonoUsername.toLowerCase() : (tgUser?.id || 'guest_' + Math.random().toString(36).slice(2, 9));
 let balance = 0, refCount = 0, refEarned = 0, lastBonus = 0;
 
 function loadDB() {
@@ -1199,7 +1477,7 @@ function loadDB() {
     if (!raw) {
       balance = ADMIN_CONFIG.startBonus;
       saveDB();
-      setTimeout(() => toast(`🎁 Стартовый бонус · +${ADMIN_CONFIG.startBonus} ★`), 800);
+      setTimeout(() => toast(`🎁 Стартовый бонус · +${ADMIN_CONFIG.startBonus} ★`), 1200);
       return;
     }
     const db = JSON.parse(raw);
@@ -1209,7 +1487,6 @@ function loadDB() {
     lastBonus = parseInt(db.lastBonus) || 0;
   } catch (e) {}
 }
-
 function saveDB() {
   try {
     localStorage.setItem(DB_KEY + '_' + USER_ID, JSON.stringify({
@@ -1218,33 +1495,33 @@ function saveDB() {
     saveToPlayersTable();
   } catch (e) {}
 }
-
 function getPlayersTable() { try { return JSON.parse(localStorage.getItem(PLAYERS_KEY) || '{}'); } catch (e) { return {}; } }
 function savePlayersTable(t) { try { localStorage.setItem(PLAYERS_KEY, JSON.stringify(t)); } catch (e) {} }
 
+function getDisplayName() {
+  if (jonoUsername) return '@' + jonoUsername.replace(/^@/, '');
+  if (tgUser) return tgUser.username ? '@' + tgUser.username : [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || 'Пилот';
+  return 'Космонавт';
+}
 function saveToPlayersTable() {
-  if (!tgUser) return;
   const table = getPlayersTable();
-  const uid = String(tgUser.id);
+  const uid = String(USER_ID);
   table[uid] = {
     id: uid,
-    name: tgUser.username ? '@' + tgUser.username : [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || 'Пилот',
-    photo: tgUser.photo_url || '',
+    name: getDisplayName(),
+    photo: tgUser?.photo_url || '',
     balance: parseFloat(balance.toFixed(2)),
     lastSeen: Date.now()
   };
   savePlayersTable(table);
 }
-
 function getLeaderboard() {
   const table = getPlayersTable();
   let players = Object.values(table);
-  if (tgUser) {
-    const uid = String(tgUser.id);
-    const p = players.find(p => p.id === uid);
-    if (p) p.balance = balance;
-    else players.push({ id: uid, name: tgUser.username ? '@' + tgUser.username : 'Пилот', photo: tgUser.photo_url || '', balance });
-  }
+  const uid = String(USER_ID);
+  const p = players.find(p => p.id === uid);
+  if (p) p.balance = balance;
+  else players.push({ id: uid, name: getDisplayName(), photo: tgUser?.photo_url || '', balance });
   players.sort((a, b) => b.balance - a.balance);
   return players;
 }
@@ -1257,18 +1534,25 @@ function updateBalanceUI() {
 function updateRefUI() {
   document.getElementById('refCount').textContent = refCount;
   document.getElementById('refEarned').textContent = Math.floor(refEarned);
-  document.getElementById('refField').value = `https://t.me/${BOT_USERNAME}?start=ref_${tgUser?.id || 'guest'}`;
+  document.getElementById('refField').value = `https://t.me/${BOT_USERNAME}?start=ref_${USER_ID}`;
 }
 
-loadDB(); updateBalanceUI(); updateRefUI();
+function applyGameImages() {
+  document.querySelectorAll('[data-glyph]').forEach(el => {
+    const gid = el.dataset.glyph;
+    const img = ADMIN_CONFIG.gameImages[gid];
+    if (img) el.innerHTML = `<img src="${img}" alt="">`;
+    else if (!el.querySelector('img') && !el.textContent.trim()) el.textContent = '🎮';
+  });
+}
 
+loadDB(); updateBalanceUI(); updateRefUI(); applyGameImages();
 if (IS_ADMIN) document.getElementById('adminEntryBtn').style.display = 'block';
 
 /* ============================================================
    БОНУС
    ============================================================ */
 const bonusCard = document.getElementById('bonusCard');
-
 function updateBonusUI() {
   const now = Date.now();
   const remain = (lastBonus + 86400000) - now;
@@ -1308,7 +1592,6 @@ setInterval(updateBonusUI, 1000); updateBonusUI();
 const cv = document.getElementById('stars-canvas');
 const cx = cv.getContext('2d');
 let stars = [], snowflakes = [];
-
 function sizeCanvas() {
   cv.width = window.innerWidth;
   cv.height = window.innerHeight;
@@ -1322,7 +1605,6 @@ function sizeCanvas() {
     snowflakes.push({ x: Math.random()*cv.width, y: Math.random()*cv.height, r: Math.random()*2.4+0.8, vy: Math.random()*0.55+0.25, vx: (Math.random()-0.5)*0.4, sway: Math.random()*Math.PI*2, swaySpeed: Math.random()*0.012+0.006, alpha: Math.random()*0.55+0.35 });
   }
 }
-
 function drawSnowflake(x, y, r, alpha) {
   cx.save(); cx.translate(x, y);
   cx.strokeStyle = `rgba(232, 242, 255, ${alpha})`; cx.lineWidth = 0.9;
@@ -1332,7 +1614,6 @@ function drawSnowflake(x, y, r, alpha) {
   }
   cx.restore();
 }
-
 function drawSpace() {
   cx.clearRect(0, 0, cv.width, cv.height);
   const t = Date.now() * 0.001;
@@ -1367,7 +1648,6 @@ const pages = {
   profile: document.getElementById('page-profile')
 };
 const contentEl = document.getElementById('content');
-
 dockBtns.forEach(btn => {
   btn.addEventListener('click', () => {
     dockBtns.forEach(b => b.classList.remove('active'));
@@ -1389,11 +1669,10 @@ function genAvatar(name) {
   return 'data:image/svg+xml,' + encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
       <rect width="100" height="100" fill="#151b30"/>
-      <text x="50" y="58" text-anchor="middle" font-size="40" font-weight="700" fill="${c}" font-family="Arial">${name.replace('@','')[0] || '?'}</text>
+      <text x="50" y="58" text-anchor="middle" font-size="40" font-weight="700" fill="${c}" font-family="Arial">${(name.replace('@','')[0] || '?').toUpperCase()}</text>
     </svg>`
   );
 }
-
 function renderLeaderboard() {
   const players = getLeaderboard();
   const list = document.getElementById('leaderList');
@@ -1402,8 +1681,8 @@ function renderLeaderboard() {
     return;
   }
   list.innerHTML = players.map((p, i) => {
-    const isSelf = tgUser && p.id === String(tgUser.id);
-    const av = (isSelf && tgUser.photo_url) ? tgUser.photo_url : (p.photo || genAvatar(p.name));
+    const isSelf = p.id === String(USER_ID);
+    const av = (isSelf && tgUser?.photo_url) ? tgUser.photo_url : (p.photo || genAvatar(p.name));
     return `<div class="leader-row ${isSelf ? 'self' : ''}">
       <div class="rank">${String(i+1).padStart(2,'0')}</div>
       <img class="leader-av" src="${av}" alt="">
@@ -1424,7 +1703,6 @@ const GAMES = {
   rocket: { icon: '🚀', title: 'Ракетка', hint: 'Высокие иксы реже, P(crash≥m)=93%/m^1.8' },
   mines: { icon: '💣', title: 'Мины', hint: 'Честный множитель с RTP 97%' }
 };
-
 const gameOverlay = document.getElementById('gameOverlay');
 const gameDisplay = document.getElementById('gameDisplay');
 const gmResult = document.getElementById('gmResult');
@@ -1447,7 +1725,8 @@ function openGame(gameId) {
   const g = GAMES[gameId];
   if (!g) return;
   activeGame = gameId;
-  gmIcon.textContent = g.icon;
+  const custom = ADMIN_CONFIG.gameImages[gameId];
+  gmIcon.innerHTML = custom ? `<img src="${custom}" alt="">` : g.icon;
   gmTitle.textContent = g.title;
   gmHint.textContent = g.hint;
   gmResult.textContent = 'Сделай ставку и нажми играть';
@@ -1458,7 +1737,6 @@ function openGame(gameId) {
   renderGameDisplay(gameId);
   gameOverlay.classList.add('open');
 }
-
 function closeGame() {
   if (gameInProgress && !confirm('Игра в процессе. Закрыть?')) return;
   gameOverlay.classList.remove('open');
@@ -1468,7 +1746,6 @@ function closeGame() {
 }
 document.getElementById('gmClose').addEventListener('click', closeGame);
 gameOverlay.addEventListener('click', (e) => { if (e.target === gameOverlay) closeGame(); });
-
 document.querySelectorAll('.gm-chip').forEach(chip => {
   chip.addEventListener('click', () => {
     gmBet.value = chip.dataset.amt === 'all' ? balance.toFixed(2) : chip.dataset.amt;
@@ -1527,36 +1804,18 @@ function renderGameDisplay(gameId) {
 }
 
 /* ============================================================
-   РАКЕТКА — ВЫСОКИЕ ИКСЫ РЕЖЕ
-   P(crash ≥ m) = (1-HE) / m^ALPHA
-   Чем больше ALPHA — тем реже высокие иксы
+   РАКЕТКА
    ============================================================ */
 let rocketState = null;
-
 function generateCrashPoint() {
-  // 1. Мгновенный краш (house edge)
   const r = Math.random();
   if (r < ROCKET_HOUSE_EDGE) return 1.00;
-  
-  // 2. Основное распределение: P(crash ≥ m) = (1-HE) / m^ALPHA
-  // Обратное преобразование:
-  // u = random in (0, 1-HE], crash = ((1-HE)/u)^(1/ALPHA)
   const u = (1 - ROCKET_HOUSE_EDGE) * Math.random() + 0.000001;
   const raw = Math.pow((1 - ROCKET_HOUSE_EDGE) / u, 1 / ROCKET_ALPHA);
-  
-  // Ограничение сверху на всякий случай
   return Math.max(1.00, Math.min(10000, Math.floor(raw * 100) / 100));
 }
-
-function loadRocketHistory() {
-  try { return JSON.parse(localStorage.getItem(ROCKET_HISTORY_KEY) || '[]'); }
-  catch (e) { return []; }
-}
-function saveRocketHistory(arr) {
-  try { localStorage.setItem(ROCKET_HISTORY_KEY, JSON.stringify(arr.slice(-30))); }
-  catch (e) {}
-}
-
+function loadRocketHistory() { try { return JSON.parse(localStorage.getItem(ROCKET_HISTORY_KEY) || '[]'); } catch (e) { return []; } }
+function saveRocketHistory(arr) { try { localStorage.setItem(ROCKET_HISTORY_KEY, JSON.stringify(arr.slice(-30))); } catch (e) {} }
 function renderRocketStage() {
   gameDisplay.innerHTML = `<div class="rocket-stage" id="rocketStage">
     <div class="rocket-grid"></div>
@@ -1590,7 +1849,6 @@ function renderRocketStage() {
   </div>`;
   renderRocketHistoryUI();
 }
-
 function renderRocketHistoryUI() {
   const box = document.getElementById('rocketHistory');
   if (!box) return;
@@ -1607,7 +1865,6 @@ function renderRocketHistoryUI() {
     return `<span class="rocket-hist-chip ${cls}">${Number(m).toFixed(2)}x</span>`;
   }).join('');
 }
-
 function playRocket(stake) {
   const stage = document.getElementById('rocketStage');
   const rocketSvg = document.getElementById('rocketSvg');
@@ -1618,18 +1875,11 @@ function playRocket(stake) {
   const cashoutBtn = document.getElementById('rocketCashout');
   const crashFlash = document.getElementById('rocketCrashFlash');
   const trailSvg = document.getElementById('rocketTrail');
-
   const W = stage.offsetWidth || 400;
   const H = stage.offsetHeight || 260;
   trailSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-
   const crashPoint = generateCrashPoint();
-
-  rocketState = {
-    stake, crashPoint, cashedOut: false, crashed: false,
-    mult: 1, timer: null
-  };
-
+  rocketState = { stake, crashPoint, cashedOut: false, crashed: false, mult: 1, timer: null };
   rocketSvg.style.left = '-50px';
   rocketSvg.style.top = (H * 0.85) + 'px';
   rocketSvg.style.transform = 'rotate(0deg)';
@@ -1640,17 +1890,12 @@ function playRocket(stake) {
   crashFlash.classList.remove('show');
   rocketPath.setAttribute('d', '');
   rocketPathFill.setAttribute('d', '');
-
   const startX = 10;
   const startY = H * 0.85;
   const endX = W - 30;
   const endY = 20;
-
-  // Длительность зависит от краш-поинта
   const duration = 1000 + Math.min(crashPoint, 30) * 130;
-
   const startTime = performance.now();
-
   cashoutBtn.onclick = () => {
     if (!rocketState || rocketState.crashed || rocketState.cashedOut) return;
     rocketState.cashedOut = true;
@@ -1665,7 +1910,6 @@ function playRocket(stake) {
     rocketStatus.textContent = 'Забрано';
     gameInProgress = false;
     gmPlay.disabled = false;
-
     const hist = loadRocketHistory();
     hist.push(parseFloat(rocketState.mult.toFixed(2)));
     saveRocketHistory(hist);
@@ -1673,15 +1917,12 @@ function playRocket(stake) {
     renderLeaderboard();
     rocketState.timer = null;
   };
-
   rocketState.timer = setInterval(() => {
     if (!rocketState || rocketState.crashed) return;
     const elapsed = performance.now() - startTime;
     const prog = Math.min(elapsed / duration, 1);
-
     const currentMult = Math.exp(prog * Math.log(crashPoint));
     rocketState.mult = currentMult;
-
     if (prog >= 1) {
       rocketState.crashed = true;
       rocketState.mult = crashPoint;
@@ -1691,12 +1932,10 @@ function playRocket(stake) {
       rocketMultEl.style.color = 'var(--red)';
       rocketMultEl.textContent = crashPoint.toFixed(2) + 'x';
       rocketStatus.textContent = 'КРАШ';
-
       const hist = loadRocketHistory();
       hist.push(parseFloat(crashPoint.toFixed(2)));
       saveRocketHistory(hist);
       renderRocketHistoryUI();
-
       if (!rocketState.cashedOut) {
         gmResult.textContent = `Краш на ${crashPoint.toFixed(2)}x · −${fmt(stake)} ★`;
         gmResult.className = 'gm-result lose';
@@ -1706,18 +1945,15 @@ function playRocket(stake) {
       }
       return;
     }
-
     rocketMultEl.textContent = currentMult.toFixed(2) + 'x';
     if (currentMult >= 10) rocketMultEl.style.color = 'var(--red)';
     else if (currentMult >= 5) rocketMultEl.style.color = 'var(--warm)';
     else if (currentMult >= 2) rocketMultEl.style.color = 'var(--green)';
-
     const x = startX + prog * (endX - startX);
     const y = startY - (startY - endY) * Math.pow(prog, 1.5);
     rocketSvg.style.left = (x - 22) + 'px';
     rocketSvg.style.top = (y - 22) + 'px';
     rocketSvg.style.transform = `rotate(${-15 * prog}deg)`;
-
     const pts = [];
     const steps = 40;
     for (let i = 0; i <= steps; i++) {
@@ -1736,7 +1972,6 @@ function playRocket(stake) {
    МИНЫ
    ============================================================ */
 let minesState = null;
-
 function binom(n, k) {
   if (k < 0 || k > n) return 0;
   if (k === 0 || k === n) return 1;
@@ -1745,7 +1980,6 @@ function binom(n, k) {
   for (let i = 1; i <= k; i++) result = result * (n - k + i) / i;
   return result;
 }
-
 function calcMinesMultiplier(opened, total, mineCount) {
   if (opened <= 0) return 1;
   const safeTotal = total - mineCount;
@@ -1755,30 +1989,21 @@ function calcMinesMultiplier(opened, total, mineCount) {
   const probSurvive = num / den;
   return (1 / probSurvive) * (1 - MINES_HOUSE_EDGE);
 }
-
 function playMines(stake) {
   const activeBtn = document.querySelector('.mines-count-btn.active');
   const mineCount = activeBtn ? parseInt(activeBtn.dataset.mines) : 5;
   const total = 25;
   const safeTotal = total - mineCount;
-
-  minesState = {
-    active: true, stake, mineCount, total, safeTotal,
-    opened: 0, grid: [], minePositions: new Set()
-  };
-
+  minesState = { active: true, stake, mineCount, total, safeTotal, opened: 0, grid: [], minePositions: new Set() };
   while (minesState.minePositions.size < mineCount) {
     minesState.minePositions.add(Math.floor(Math.random() * total));
   }
-
   const grid = document.getElementById('minesGrid');
   const cashoutBtn = document.getElementById('minesCashout');
   const multEl = document.getElementById('minesMult');
-
   grid.innerHTML = '';
   minesState.grid = [];
   document.querySelectorAll('.mines-count-btn').forEach(b => b.disabled = true);
-
   for (let i = 0; i < total; i++) {
     const cell = document.createElement('div');
     cell.className = 'mine-tile';
@@ -1788,7 +2013,6 @@ function playMines(stake) {
     minesState.grid.push(cell);
     cell.addEventListener('click', () => onMineClick(cell));
   }
-
   multEl.textContent = '1.00x';
   cashoutBtn.classList.remove('show');
   cashoutBtn.onclick = onMinesCashout;
@@ -1797,32 +2021,23 @@ function playMines(stake) {
   gmResult.textContent = `Открыто 0 / ${safeTotal} безопасных`;
   gmResult.className = 'gm-result';
 }
-
 function onMineClick(cell) {
   if (!minesState || !minesState.active || cell.classList.contains('revealed')) return;
   cell.classList.add('revealed');
-
   if (cell.dataset.mine === '1') {
     minesState.active = false;
     cell.classList.add('mine');
     cell.innerHTML = '<span class="mine-emoji">💣</span>';
-
     minesState.grid.forEach(c => {
       if (c === cell) return;
       if (!c.classList.contains('revealed')) {
         c.classList.add('revealed');
-        if (c.dataset.mine === '1') {
-          c.classList.add('mine', 'dimmed');
-          c.innerHTML = '<span class="mine-emoji">💣</span>';
-        } else {
-          c.classList.add('safe', 'dimmed');
-          c.innerHTML = '<span class="mine-emoji">💎</span>';
-        }
+        if (c.dataset.mine === '1') { c.classList.add('mine', 'dimmed'); c.innerHTML = '<span class="mine-emoji">💣</span>'; }
+        else { c.classList.add('safe', 'dimmed'); c.innerHTML = '<span class="mine-emoji">💎</span>'; }
       } else if (c.dataset.mine === '1') {
         c.classList.add('dimmed');
       }
     });
-
     document.getElementById('minesCashout').classList.remove('show');
     document.querySelectorAll('.mines-count-btn').forEach(b => b.disabled = false);
     gameInProgress = false;
@@ -1832,7 +2047,6 @@ function onMineClick(cell) {
     renderLeaderboard();
     return;
   }
-
   cell.classList.add('safe');
   cell.innerHTML = '<span class="mine-emoji">💎</span>';
   minesState.opened++;
@@ -1843,17 +2057,12 @@ function onMineClick(cell) {
   cashoutEl.textContent = `Забрать ${fmt(minesState.stake * mult)} ★`;
   gmResult.textContent = `Открыто ${minesState.opened} / ${minesState.safeTotal} безопасных`;
   gmResult.className = 'gm-result';
-
-  if (minesState.opened >= minesState.safeTotal) {
-    doMinesCashout();
-  }
+  if (minesState.opened >= minesState.safeTotal) doMinesCashout();
 }
-
 function onMinesCashout() {
   if (!minesState || !minesState.active || minesState.opened === 0) return;
   doMinesCashout();
 }
-
 function doMinesCashout() {
   if (!minesState || !minesState.active) return;
   const mult = calcMinesMultiplier(minesState.opened, minesState.total, minesState.mineCount);
@@ -1868,17 +2077,11 @@ function doMinesCashout() {
   toast(`💣 ${mult.toFixed(2)}x · +${fmt(winAmt)} ★`);
   document.getElementById('minesCashout').classList.remove('show');
   document.querySelectorAll('.mines-count-btn').forEach(b => b.disabled = false);
-
   minesState.grid.forEach(c => {
     if (!c.classList.contains('revealed')) {
       c.classList.add('revealed', 'dimmed');
-      if (c.dataset.mine === '1') {
-        c.classList.add('mine');
-        c.innerHTML = '<span class="mine-emoji">💣</span>';
-      } else {
-        c.classList.add('safe');
-        c.innerHTML = '<span class="mine-emoji">💎</span>';
-      }
+      if (c.dataset.mine === '1') { c.classList.add('mine'); c.innerHTML = '<span class="mine-emoji">💣</span>'; }
+      else { c.classList.add('safe'); c.innerHTML = '<span class="mine-emoji">💎</span>'; }
     }
   });
   renderLeaderboard();
@@ -1888,24 +2091,20 @@ function doMinesCashout() {
    ЗАПУСК ИГРЫ
    ============================================================ */
 gmPlay.addEventListener('click', playModalGame);
-
 function playModalGame() {
   if (gameInProgress || !activeGame) return;
   if (ADMIN_CONFIG.maintenance) { toast(ADMIN_CONFIG.maintenanceMsg); return; }
-  if (ADMIN_CONFIG.bannedPlayers.includes(String(tgUser?.id))) { toast('Вы забанены'); return; }
-
+  if (ADMIN_CONFIG.bannedPlayers.includes(String(USER_ID))) { toast('Вы забанены'); return; }
   const stake = parseFloat(gmBet.value);
   if (isNaN(stake) || stake <= 0) { toast('Некорректная ставка'); return; }
   if (stake < ADMIN_CONFIG.minBet) { toast(`Мин. ставка: ${ADMIN_CONFIG.minBet}`); return; }
   if (stake > balance) { toast('Недостаточно ★'); return; }
-
   balance -= stake;
   updateBalanceUI(); saveDB();
   gameInProgress = true;
   gmPlay.disabled = true;
   gmResult.className = 'gm-result';
   gmResult.textContent = 'Играем...';
-
   if (activeGame === 'dice') playDice(stake);
   else if (activeGame === 'coinflip') playCoinflip(stake);
   else if (activeGame === 'roulette') playRoulette(stake);
@@ -1920,19 +2119,15 @@ function playDice(stake) {
   const roll = Math.floor(Math.random() * 6) + 1;
   const win = roll === 6;
   const winAmt = win ? stake * 5.5 : 0;
-
   dice.style.transition = 'none';
   dice.style.transform = 'rotateX(0deg) rotateY(0deg)';
   void dice.offsetWidth;
-
   const faces = { 1: [0, 0], 2: [-90, 0], 3: [0, -90], 4: [0, 90], 5: [90, 0], 6: [0, 180] };
   const [rx, ry] = faces[roll];
   const extraX = 720 + Math.floor(Math.random() * 3) * 360;
   const extraY = 720 + Math.floor(Math.random() * 3) * 360;
-
   dice.style.transition = 'transform 1.8s cubic-bezier(0.25, 0.1, 0.25, 1)';
   dice.style.transform = `rotateX(${rx + extraX}deg) rotateY(${ry + extraY}deg)`;
-
   setTimeout(() => {
     if (win) {
       balance += winAmt;
@@ -1955,15 +2150,12 @@ function playCoinflip(stake) {
   const coin = document.getElementById('coinEl');
   const win = Math.random() < 0.5;
   const winAmt = win ? stake * 1.95 : 0;
-
   coin.style.transition = 'none';
   coin.style.transform = 'rotateY(0deg)';
   void coin.offsetWidth;
-
   const targetDeg = 1440 + Math.floor(Math.random() * 720) + (win ? 0 : 180);
   coin.style.transition = 'transform 1.8s cubic-bezier(0.3, 0.1, 0.4, 1)';
   coin.style.transform = `rotateY(${targetDeg}deg)`;
-
   setTimeout(() => {
     if (win) {
       balance += winAmt;
@@ -1993,19 +2185,16 @@ function playRoulette(stake) {
   const winAmt = win ? stake * 2 : 0;
   const sectorDeg = 360 / 37;
   const targetAngle = 360 * 5 + (360 - num * sectorDeg - sectorDeg / 2);
-
   wheel.style.transition = 'none';
   wheel.style.transform = 'rotate(0deg)';
   void wheel.offsetWidth;
   wheel.style.transition = 'transform 4.5s cubic-bezier(0.15, 0.6, 0.2, 1)';
   wheel.style.transform = `rotate(${targetAngle}deg)`;
-
   ball.style.transition = 'none';
   ball.style.transform = `rotate(0deg) translateY(-100px)`;
   void ball.offsetWidth;
   ball.style.transition = 'transform 4.5s cubic-bezier(0.15, 0.6, 0.2, 1)';
   ball.style.transform = `rotate(${-targetAngle * 1.2}deg) translateY(-100px)`;
-
   setTimeout(() => {
     if (isGreen) {
       gmResult.textContent = `Зеро! −${fmt(stake)} ★`;
@@ -2032,27 +2221,17 @@ function playSlots(stake) {
   const result = [syms[Math.floor(Math.random()*syms.length)], syms[Math.floor(Math.random()*syms.length)], syms[Math.floor(Math.random()*syms.length)]];
   const matches = (result[0]===result[1]?1:0) + (result[1]===result[2]?1:0) + (result[0]===result[2]?1:0);
   let win = false, winAmt = 0;
-  if (matches >= 2) {
-    win = true;
-    winAmt = matches === 3 ? stake * 8 : stake * 2.5;
-  } else if (Math.random() < 0.30) {
-    win = true;
-    winAmt = stake * 1.8;
-  }
-
+  if (matches >= 2) { win = true; winAmt = matches === 3 ? stake * 8 : stake * 2.5; }
+  else if (Math.random() < 0.30) { win = true; winAmt = stake * 1.8; }
   const cells = [document.getElementById('slot0'), document.getElementById('slot1'), document.getElementById('slot2')];
   cells.forEach((cell, i) => {
     let counter = 0;
     const interval = setInterval(() => {
       cell.textContent = syms[Math.floor(Math.random()*syms.length)];
       counter++;
-      if (counter > 10 + i * 8) {
-        clearInterval(interval);
-        cell.textContent = result[i];
-      }
+      if (counter > 10 + i * 8) { clearInterval(interval); cell.textContent = result[i]; }
     }, 60);
   });
-
   setTimeout(() => {
     cells.forEach((cell, i) => cell.textContent = result[i]);
     if (win) {
@@ -2112,7 +2291,6 @@ const CASES = [
     ]
   }
 ];
-
 const TIER_LABEL = { common: 'COMMON', rare: 'RARE', epic: 'EPIC', legend: 'LEGEND' };
 
 function applyCaseOverrides() {
@@ -2125,7 +2303,20 @@ function applyCaseOverrides() {
       if (ov.tier) c.tier = ov.tier;
     }
     c.image = ADMIN_CONFIG.caseImages[c.id] || null;
+    // текстовые оверрайды дропа
+    const texts = ADMIN_CONFIG.dropTexts[c.id] || {};
+    c.items.forEach((it, idx) => {
+      if (texts[idx]) {
+        if (texts[idx].n !== undefined) it.n = String(texts[idx].n);
+        if (texts[idx].v !== undefined) it.v = Number(texts[idx].v);
+      }
+    });
   });
+}
+
+function getDropIcon(caseId, idx, item) {
+  const custom = ADMIN_CONFIG.dropImages[caseId]?.[idx];
+  return custom ? `<img src="${custom}" alt="">` : item.i;
 }
 
 function renderCases() {
@@ -2147,12 +2338,15 @@ function renderCases() {
           </div>
         </div>
       </div>
-      <div class="case-drops">${preview.map(it => `<div class="drop-chip ${it.r}"><span class="ic">${it.i}</span>${it.n} ★</div>`).join('')}</div>
+      <div class="case-drops">${preview.map((it) => {
+        const idx = c.items.indexOf(it);
+        return `<div class="drop-chip ${it.r}"><span class="ic">${getDropIcon(c.id, idx, it)}</span>${it.n} ★</div>`;
+      }).join('')}</div>
     </div>`;
   }).join('');
 
   document.querySelectorAll('.case-open-btn').forEach(b => {
-    b.addEventListener('click', (e) => { e.stopPropagation(); openCase(b.dataset.open); });
+    b.addEventListener('click', (e) => { e.stopPropagation(); showCaseConfirm(b.dataset.open); });
   });
 }
 
@@ -2165,6 +2359,50 @@ function pickWeighted(items) {
 
 let opening = false;
 let currentCaseId = null;
+let pendingCaseId = null;
+
+function showCaseConfirm(id) {
+  const c = CASES.find(x => x.id === id);
+  if (!c) return;
+  if (ADMIN_CONFIG.maintenance) { toast(ADMIN_CONFIG.maintenanceMsg); return; }
+  pendingCaseId = id;
+  document.getElementById('ccCaseImg').innerHTML = c.image ? `<img src="${c.image}" alt="">` : c.icon;
+  document.getElementById('ccTitle').textContent = c.name;
+  document.getElementById('ccPrice').textContent = c.price;
+  const totalW = c.items.reduce((s, i) => s + i.w, 0);
+  const sorted = [...c.items].sort((a, b) => b.w - a.w);
+  document.getElementById('ccDrops').innerHTML = sorted.map(it => {
+    const idx = c.items.indexOf(it);
+    const chance = ((it.w / totalW) * 100).toFixed(1);
+    return `<div class="cc-drop-row rarity-${it.r}">
+      <div class="cc-drop-icon">${getDropIcon(c.id, idx, it)}</div>
+      <div class="cc-drop-name">${it.n} ★</div>
+      <div class="cc-drop-chance">${chance}%</div>
+      <div class="cc-drop-val">${it.n} ★</div>
+    </div>`;
+  }).join('');
+  const btn = document.getElementById('ccOpen');
+  btn.textContent = `Открыть за ${c.price} ★`;
+  btn.disabled = balance < c.price;
+  if (balance < c.price) btn.textContent = 'Недостаточно ★';
+  document.getElementById('caseConfirmOverlay').classList.add('open');
+}
+document.getElementById('ccCancel').addEventListener('click', () => {
+  document.getElementById('caseConfirmOverlay').classList.remove('open');
+  pendingCaseId = null;
+});
+document.getElementById('ccOpen').addEventListener('click', () => {
+  document.getElementById('caseConfirmOverlay').classList.remove('open');
+  const id = pendingCaseId;
+  pendingCaseId = null;
+  if (id) openCase(id);
+});
+document.getElementById('caseConfirmOverlay').addEventListener('click', (e) => {
+  if (e.target.id === 'caseConfirmOverlay') {
+    document.getElementById('caseConfirmOverlay').classList.remove('open');
+    pendingCaseId = null;
+  }
+});
 
 function openCase(id) {
   if (opening) return;
@@ -2196,20 +2434,18 @@ function openCase(id) {
   for (let i = 0; i < TOTAL; i++) {
     items.push(i === WIN_INDEX ? winItem : pickWeighted(c.items));
   }
-
   const track = document.getElementById('cs2Track');
   track.style.transition = 'none';
   track.style.transform = 'translateX(0)';
-  track.innerHTML = items.map((it, idx) =>
-    `<div class="cs2-cell rarity-${it.r}" data-idx="${idx}"><span class="ic">${it.i}</span><span class="vl">${it.n} ★</span></div>`
-  ).join('');
+  track.innerHTML = items.map((it, idx) => {
+    const winIdxInCase = c.items.indexOf(it);
+    return `<div class="cs2-cell rarity-${it.r}" data-idx="${idx}"><span class="ic">${getDropIcon(c.id, winIdxInCase, it)}</span><span class="vl">${it.n} ★</span></div>`;
+  }).join('');
   void track.offsetWidth;
-
   const cellW = 110 + 6;
   const viewportW = track.parentElement.offsetWidth;
   const targetX = viewportW / 2 - (WIN_INDEX * cellW + cellW / 2);
   const jitter = (Math.random() - 0.5) * cellW * 0.5;
-
   track.style.transition = 'transform 6s cubic-bezier(0.06, 0.7, 0.15, 1)';
   track.style.transform = `translateX(${targetX + jitter}px)`;
 
@@ -2223,11 +2459,24 @@ function openCase(id) {
     document.getElementById('closeCaseBtn').disabled = false;
     document.getElementById('openAgainBtn').disabled = false;
     opening = false;
+
+    // Записываем в лог выпадений
+    logDropEvent({
+      t: Date.now(),
+      user: getDisplayName(),
+      uid: String(USER_ID),
+      caseId: c.id,
+      caseName: c.name,
+      casePrice: c.price,
+      dropName: winItem.n,
+      dropValue: winItem.v,
+      dropRarity: winItem.r
+    });
+
     renderLeaderboard();
     toast(`🎉 ${winItem.n} ★`);
   }, 6300);
 }
-
 document.getElementById('closeCaseBtn').addEventListener('click', () => {
   document.getElementById('caseOverlay').classList.remove('open');
 });
@@ -2265,9 +2514,12 @@ const ADMIN_TABS = [
   { id: 'dashboard', label: '📊 Дашборд' },
   { id: 'players', label: '👥 Игроки' },
   { id: 'cases', label: '📦 Кейсы' },
+  { id: 'drops', label: '🎁 Дропы' },
+  { id: 'gameimg', label: '🎮 Игры' },
+  { id: 'droplog', label: '🏆 Выпадения' },
   { id: 'economy', label: '💰 Экономика' },
-  { id: 'games', label: '🎮 Игры' },
-  { id: 'system', label: '⚙ Система' },
+  { id: 'games', label: '⚙ Игры' },
+  { id: 'system', label: '🔧 Система' },
   { id: 'log', label: '📜 Лог' }
 ];
 let currentAdminTab = 'dashboard';
@@ -2286,15 +2538,12 @@ function initAdminPanel() {
   });
   renderAdminPanel();
 }
-
 function openAdmin() {
   document.getElementById('adminOverlay').classList.add('open');
   renderAdminPanel();
   logAdminAction('Открытие админки');
 }
-function closeAdmin() {
-  document.getElementById('adminOverlay').classList.remove('open');
-}
+function closeAdmin() { document.getElementById('adminOverlay').classList.remove('open'); }
 
 function renderAdminPanel() {
   document.querySelectorAll('.admin-tab').forEach(b => b.classList.toggle('active', b.dataset.atab === currentAdminTab));
@@ -2305,6 +2554,9 @@ function renderAdminPanel() {
     dashboard: renderAdminDashboard,
     players: renderAdminPlayers,
     cases: renderAdminCases,
+    drops: renderAdminDrops,
+    gameimg: renderAdminGameImages,
+    droplog: renderAdminDropLog,
     economy: renderAdminEconomy,
     games: renderAdminGames,
     system: renderAdminSystem,
@@ -2317,12 +2569,15 @@ function renderAdminDashboard(sec) {
   const players = Object.values(getPlayersTable());
   const totalBalance = players.reduce((s, p) => s + (parseFloat(p.balance) || 0), 0);
   const activeToday = players.filter(p => Date.now() - (p.lastSeen || 0) < 86400000).length;
+  const drops = loadDropLog();
+  const dropsToday = drops.filter(d => Date.now() - d.t < 86400000);
+  const totalDropsValue = dropsToday.reduce((s, d) => s + (d.dropValue || 0), 0);
   sec.innerHTML = `
     <div class="admin-stat-grid">
       <div class="admin-stat"><div class="as-val">${players.length}</div><div class="as-lbl">Игроков</div></div>
       <div class="admin-stat"><div class="as-val">${activeToday}</div><div class="as-lbl">Активных 24ч</div></div>
       <div class="admin-stat"><div class="as-val">${fmt(totalBalance)}</div><div class="as-lbl">Общий баланс</div></div>
-      <div class="admin-stat"><div class="as-val">${ADMIN_CONFIG.bannedPlayers.length}</div><div class="as-lbl">Забанено</div></div>
+      <div class="admin-stat"><div class="as-val">${dropsToday.length}</div><div class="as-lbl">Открыто кейсов 24ч</div></div>
     </div>
     <div class="admin-group">
       <div class="admin-group-head">Быстрые действия</div>
@@ -2333,12 +2588,12 @@ function renderAdminDashboard(sec) {
     </div>
     <div class="admin-group">
       <div class="admin-group-head">Инфо</div>
-      <div class="admin-row"><div class="ar-label">Ваш ID</div><span style="font-family:var(--font-mono);font-size:11px;color:var(--gold)">${tgUser?.id}</span></div>
+      <div class="admin-row"><div class="ar-label">Ваш Telegram ID</div><span style="font-family:var(--font-mono);font-size:11px;color:var(--gold)">${tgUser?.id || '—'}</span></div>
+      <div class="admin-row"><div class="ar-label">JonoGram юз</div><span style="font-family:var(--font-mono);font-size:11px;color:var(--gold)">@${jonoUsername || '—'}</span></div>
       <div class="admin-row"><div class="ar-label">Версия</div><span style="font-family:var(--font-mono);font-size:11px">${ADMIN_CONFIG.version}</span></div>
     </div>
   `;
 }
-
 window.adminGiveSelf = function(amt) {
   balance += amt; updateBalanceUI(); saveDB();
   logAdminAction(`Выдал себе ${amt} ★`);
@@ -2354,9 +2609,8 @@ window.adminResetSelf = function() {
 window.adminClearTop = function() {
   if (!confirm('Очистить топ?')) return;
   const table = getPlayersTable();
-  const myId = String(tgUser?.id);
   const newTable = {};
-  if (table[myId]) newTable[myId] = table[myId];
+  if (table[String(USER_ID)]) newTable[String(USER_ID)] = table[String(USER_ID)];
   savePlayersTable(newTable);
   toast('Топ очищен'); renderLeaderboard(); renderAdminPanel();
 };
@@ -2375,7 +2629,6 @@ function renderAdminPlayers(sec) {
       </div>
     </div>`;
   }).join('') : '<div class="admin-empty">Нет игроков</div>';
-
   sec.innerHTML = `
     <div class="admin-group">
       <div class="admin-group-head">Игроки (${players.length})</div>
@@ -2420,7 +2673,7 @@ window.adminGiveAll = function(amt) {
 };
 window.adminBanAll = function() {
   const table = getPlayersTable();
-  ADMIN_CONFIG.bannedPlayers = Object.keys(table).filter(id => id !== String(tgUser?.id));
+  ADMIN_CONFIG.bannedPlayers = Object.keys(table).filter(id => id !== String(USER_ID));
   saveAdminConfig(ADMIN_CONFIG);
   renderAdminPanel();
 };
@@ -2435,19 +2688,17 @@ function renderAdminCases(sec) {
     <div class="admin-group">
       <div class="admin-group-head">${c.name} · ${c.id}</div>
       <div class="admin-row">
-        <div style="width:56px;height:56px;background:var(--surface-3);display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;clip-path:var(--cut-sm)">
-          ${c.image ? `<img src="${c.image}" style="width:100%;height:100%;object-fit:cover">` : c.icon}
-        </div>
+        <div class="admin-thumb">${c.image ? `<img src="${c.image}" alt="">` : c.icon}</div>
         <div class="ar-label">Картинка кейса <small>Загрузите своё фото</small></div>
         <label class="admin-upload-label">Загрузить<input type="file" accept="image/*" onchange="adminUploadCaseImage('${c.id}', this)"></label>
       </div>
+      ${c.image ? `<div class="admin-row"><div class="ar-label">Удалить фото</div><button class="admin-btn danger" onclick="adminRemoveCaseImage('${c.id}')">Удалить</button></div>` : ''}
       <div class="admin-row"><div class="ar-label">Название</div><input type="text" value="${c.name}" onchange="adminSetCaseField('${c.id}', 'name', this.value)"></div>
       <div class="admin-row"><div class="ar-label">Цена ★</div><input type="number" value="${c.price}" onchange="adminSetCaseField('${c.id}', 'price', this.value)"></div>
-      ${c.image ? `<div class="admin-row"><div class="ar-label">Удалить фото</div><button class="admin-btn danger" onclick="adminRemoveCaseImage('${c.id}')">Удалить</button></div>` : ''}
+      <div class="admin-row"><div class="ar-label">Описание</div><input type="text" value="${c.desc}" onchange="adminSetCaseField('${c.id}', 'desc', this.value)"></div>
     </div>
   `).join('');
 }
-
 window.adminUploadCaseImage = function(caseId, input) {
   const file = input.files && input.files[0];
   if (!file) return;
@@ -2456,7 +2707,7 @@ window.adminUploadCaseImage = function(caseId, input) {
   reader.onload = (e) => {
     ADMIN_CONFIG.caseImages[caseId] = e.target.result;
     saveAdminConfig(ADMIN_CONFIG);
-    logAdminAction(`Фото для ${caseId}`);
+    logAdminAction(`Фото для кейса ${caseId}`);
     toast('Загружено ✓');
     renderAdminPanel(); renderCases();
   };
@@ -2474,6 +2725,159 @@ window.adminSetCaseField = function(caseId, field, value) {
   saveAdminConfig(ADMIN_CONFIG);
   toast('Сохранено');
   renderCases(); renderAdminPanel();
+};
+
+/* --- Дропы (картинки + текст) --- */
+function renderAdminDrops(sec) {
+  let html = '';
+  CASES.forEach(c => {
+    const imgs = ADMIN_CONFIG.dropImages[c.id] || {};
+    const texts = ADMIN_CONFIG.dropTexts[c.id] || {};
+    const totalW = c.items.reduce((s,i)=>s+i.w,0);
+    html += `<div class="admin-group">
+      <div class="admin-group-head">${c.name} · ${c.items.length} дропов</div>
+      <div class="admin-drop-grid">
+        ${c.items.map((it, idx) => `
+          <div class="admin-drop-item rarity-${it.r}">
+            <div class="adi-icon">${imgs[idx] ? `<img src="${imgs[idx]}" alt="">` : it.i}</div>
+            <div class="adi-info">
+              <div class="adi-name">${it.n} ★ · ${it.r}</div>
+              <div class="adi-meta">вес ${it.w} · шанс ${(it.w / totalW * 100).toFixed(1)}% · ценность ${it.v} ★</div>
+            </div>
+            <div class="adi-actions">
+              <label class="admin-mini-btn">Фото<input type="file" accept="image/*" style="display:none" onchange="adminUploadDropImage('${c.id}', ${idx}, this)"></label>
+              ${imgs[idx] ? `<button class="admin-mini-btn danger" onclick="adminRemoveDropImage('${c.id}', ${idx})">✕</button>` : ''}
+            </div>
+            <div class="admin-text-edit">
+              <input type="text" placeholder="Название" value="${(texts[idx]?.n !== undefined ? texts[idx].n : it.n)}" onchange="adminSetDropText('${c.id}', ${idx}, 'n', this.value)">
+              <input type="number" placeholder="Ценность ★" value="${(texts[idx]?.v !== undefined ? texts[idx].v : it.v)}" onchange="adminSetDropText('${c.id}', ${idx}, 'v', this.value)" style="max-width:100px">
+              ${texts[idx] ? `<button class="admin-mini-btn danger" onclick="adminResetDropText('${c.id}', ${idx})">Сброс</button>` : ''}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+  });
+  sec.innerHTML = html;
+}
+window.adminUploadDropImage = function(caseId, idx, input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  if (file.size > 1 * 1024 * 1024) { toast('Макс 1 МБ'); return; }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    if (!ADMIN_CONFIG.dropImages[caseId]) ADMIN_CONFIG.dropImages[caseId] = {};
+    ADMIN_CONFIG.dropImages[caseId][idx] = e.target.result;
+    saveAdminConfig(ADMIN_CONFIG);
+    logAdminAction(`Фото дропа ${caseId}[${idx}]`);
+    toast('Загружено ✓');
+    renderAdminPanel(); renderCases();
+  };
+  reader.readAsDataURL(file);
+};
+window.adminRemoveDropImage = function(caseId, idx) {
+  if (ADMIN_CONFIG.dropImages[caseId]) delete ADMIN_CONFIG.dropImages[caseId][idx];
+  saveAdminConfig(ADMIN_CONFIG);
+  toast('Удалено');
+  renderAdminPanel(); renderCases();
+};
+window.adminSetDropText = function(caseId, idx, field, value) {
+  if (!ADMIN_CONFIG.dropTexts[caseId]) ADMIN_CONFIG.dropTexts[caseId] = {};
+  if (!ADMIN_CONFIG.dropTexts[caseId][idx]) ADMIN_CONFIG.dropTexts[caseId][idx] = {};
+  if (field === 'v') {
+    ADMIN_CONFIG.dropTexts[caseId][idx].v = Number(value) || 0;
+  } else {
+    ADMIN_CONFIG.dropTexts[caseId][idx].n = String(value);
+  }
+  saveAdminConfig(ADMIN_CONFIG);
+  toast('Сохранено');
+  renderCases(); renderAdminPanel();
+};
+window.adminResetDropText = function(caseId, idx) {
+  if (ADMIN_CONFIG.dropTexts[caseId]) delete ADMIN_CONFIG.dropTexts[caseId][idx];
+  saveAdminConfig(ADMIN_CONFIG);
+  toast('Сброшено');
+  renderCases(); renderAdminPanel();
+};
+
+/* --- Игры (картинки) --- */
+function renderAdminGameImages(sec) {
+  const list = [
+    { id: 'dice', label: 'Кубик', def: '🎲' }, { id: 'coinflip', label: 'Монетка', def: '🪙' },
+    { id: 'roulette', label: 'Рулетка', def: '🎡' }, { id: 'slots', label: 'Слоты', def: '🍒' },
+    { id: 'rocket', label: 'Ракетка', def: '🚀' }, { id: 'mines', label: 'Мины', def: '💣' }
+  ];
+  sec.innerHTML = list.map(g => {
+    const img = ADMIN_CONFIG.gameImages[g.id];
+    return `<div class="admin-group">
+      <div class="admin-group-head">${g.label}</div>
+      <div class="admin-row">
+        <div class="admin-thumb">${img ? `<img src="${img}" alt="">` : g.def}</div>
+        <div class="ar-label">Картинка игры <small>Показывается в списке и модалке</small></div>
+        <label class="admin-upload-label">Загрузить<input type="file" accept="image/*" onchange="adminUploadGameImage('${g.id}', this)"></label>
+      </div>
+      ${img ? `<div class="admin-row"><div class="ar-label">Удалить фото</div><button class="admin-btn danger" onclick="adminRemoveGameImage('${g.id}')">Удалить</button></div>` : ''}
+    </div>`;
+  }).join('');
+}
+window.adminUploadGameImage = function(gameId, input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  if (file.size > 1 * 1024 * 1024) { toast('Макс 1 МБ'); return; }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    ADMIN_CONFIG.gameImages[gameId] = e.target.result;
+    saveAdminConfig(ADMIN_CONFIG);
+    logAdminAction(`Фото игры ${gameId}`);
+    toast('Загружено ✓');
+    applyGameImages();
+    renderAdminPanel();
+  };
+  reader.readAsDataURL(file);
+};
+window.adminRemoveGameImage = function(gameId) {
+  delete ADMIN_CONFIG.gameImages[gameId];
+  saveAdminConfig(ADMIN_CONFIG);
+  applyGameImages();
+  toast('Удалено');
+  renderAdminPanel();
+};
+
+/* --- Лог выпадений --- */
+function renderAdminDropLog(sec) {
+  const log = loadDropLog().slice().reverse();
+  const totalValue = log.reduce((s, d) => s + (d.dropValue || 0), 0);
+  const today = log.filter(d => Date.now() - d.t < 86400000);
+  const html = log.length ? log.map(d => {
+    const date = new Date(d.t);
+    const timeStr = `${String(date.getDate()).padStart(2,'0')}.${String(date.getMonth()+1).padStart(2,'0')} ${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`;
+    return `<div class="admin-drops-item">
+      <span class="di-time">${timeStr}</span>
+      <span class="di-user">${d.user}</span>
+      <span class="di-case">${d.caseName}</span>
+      <span class="di-what">${d.dropName} ★</span>
+      <span class="di-val">+${fmt(d.dropValue)} ★</span>
+    </div>`;
+  }).join('') : '<div class="admin-empty">Пока никто не открывал кейсы</div>';
+  sec.innerHTML = `
+    <div class="admin-stat-grid">
+      <div class="admin-stat"><div class="as-val">${log.length}</div><div class="as-lbl">Всего выпадений</div></div>
+      <div class="admin-stat"><div class="as-val">${today.length}</div><div class="as-lbl">За 24ч</div></div>
+      <div class="admin-stat"><div class="as-val">${fmt(totalValue)}</div><div class="as-lbl">Выдано ★ всего</div></div>
+      <div class="admin-stat"><div class="as-val">${fmt(today.reduce((s,d)=>s+(d.dropValue||0),0))}</div><div class="as-lbl">Выдано ★ 24ч</div></div>
+    </div>
+    <div class="admin-group">
+      <div class="admin-group-head">История выпадений (${log.length})</div>
+      <div class="admin-row"><div class="ar-label">Очистить лог</div><button class="admin-btn danger" onclick="adminClearDropLog()">Очистить</button></div>
+      ${html}
+    </div>
+  `;
+}
+window.adminClearDropLog = function() {
+  if (!confirm('Очистить лог выпадений?')) return;
+  saveDropLog([]);
+  toast('Очищено');
+  renderAdminPanel();
 };
 
 function renderAdminEconomy(sec) {
@@ -2501,11 +2905,10 @@ function renderAdminGames(sec) {
     <div class="admin-group">
       <div class="admin-group-head">Математика ракетки</div>
       <div class="admin-row"><div class="ar-label">House Edge</div><span style="font-family:var(--font-mono);font-size:11px;color:var(--warm)">${(ROCKET_HOUSE_EDGE*100).toFixed(1)}%</span></div>
-      <div class="admin-row"><div class="ar-label">ALPHA (чем больше — реже хай)</div><span style="font-family:var(--font-mono);font-size:11px;color:var(--warm)">${ROCKET_ALPHA}</span></div>
+      <div class="admin-row"><div class="ar-label">ALPHA</div><span style="font-family:var(--font-mono);font-size:11px;color:var(--warm)">${ROCKET_ALPHA}</span></div>
       <div class="admin-row"><div class="ar-label">P(≥2x)</div><span style="font-family:var(--font-mono);font-size:11px">${((1-ROCKET_HOUSE_EDGE)/Math.pow(2,ROCKET_ALPHA)*100).toFixed(1)}%</span></div>
       <div class="admin-row"><div class="ar-label">P(≥5x)</div><span style="font-family:var(--font-mono);font-size:11px">${((1-ROCKET_HOUSE_EDGE)/Math.pow(5,ROCKET_ALPHA)*100).toFixed(1)}%</span></div>
       <div class="admin-row"><div class="ar-label">P(≥10x)</div><span style="font-family:var(--font-mono);font-size:11px">${((1-ROCKET_HOUSE_EDGE)/Math.pow(10,ROCKET_ALPHA)*100).toFixed(2)}%</span></div>
-      <div class="admin-row"><div class="ar-label">P(≥50x)</div><span style="font-family:var(--font-mono);font-size:11px">${((1-ROCKET_HOUSE_EDGE)/Math.pow(50,ROCKET_ALPHA)*100).toFixed(3)}%</span></div>
     </div>
   `;
 }
@@ -2518,6 +2921,11 @@ window.adminToggleGame = function(id, enabled) {
 function renderAdminSystem(sec) {
   sec.innerHTML = `
     <div class="admin-group">
+      <div class="admin-group-head">Профиль</div>
+      <div class="admin-row"><div class="ar-label">JonoGram юз <small>Можно поменять</small></div><input type="text" value="${jonoUsername || ''}" onchange="adminSetUsername(this.value)"></div>
+      <div class="admin-row"><div class="ar-label">Сбросить логин</div><button class="admin-btn danger" onclick="adminResetLogin()">Сбросить</button></div>
+    </div>
+    <div class="admin-group">
       <div class="admin-group-head">Экспорт / Импорт</div>
       <div class="admin-row"><div class="ar-label">Экспорт БД</div><button class="admin-btn" onclick="adminExportDB()">Скачать</button></div>
       <div class="admin-row"><div class="ar-label">Импорт БД</div><label class="admin-upload-label">Загрузить<input type="file" accept=".json" onchange="adminImportDB(this)"></label></div>
@@ -2525,8 +2933,25 @@ function renderAdminSystem(sec) {
     </div>
   `;
 }
+window.adminSetUsername = function(v) {
+  const clean = (v || '').replace(/^@/, '').replace(/\s+/g, '');
+  if (!clean) { toast('Пусто'); return; }
+  jonoUsername = clean;
+  localStorage.setItem(JONO_USERNAME_KEY, clean);
+  applyUsernameToUI();
+  saveToPlayersTable();
+  toast('Юз сохранён');
+  renderAdminPanel();
+};
+window.adminResetLogin = function() {
+  if (!confirm('Сбросить логин?')) return;
+  localStorage.removeItem(JONO_USERNAME_KEY);
+  jonoUsername = '';
+  toast('Сброшено, перезагрузка...');
+  setTimeout(() => location.reload(), 500);
+};
 window.adminExportDB = function() {
-  const data = { adminConfig: ADMIN_CONFIG, players: getPlayersTable() };
+  const data = { adminConfig: ADMIN_CONFIG, players: getPlayersTable(), dropLog: loadDropLog() };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -2543,7 +2968,8 @@ window.adminImportDB = function(input) {
       const data = JSON.parse(e.target.result);
       if (data.adminConfig) { ADMIN_CONFIG = data.adminConfig; saveAdminConfig(ADMIN_CONFIG); }
       if (data.players) savePlayersTable(data.players);
-      loadDB(); updateBalanceUI(); renderLeaderboard(); renderCases(); renderAdminPanel();
+      if (data.dropLog) saveDropLog(data.dropLog);
+      loadDB(); updateBalanceUI(); renderLeaderboard(); renderCases(); applyGameImages(); renderAdminPanel();
       toast('Импорт ок');
     } catch (err) { toast('Ошибка'); }
   };
@@ -2586,4 +3012,4 @@ renderLeaderboard();
 initAdminPanel();
 </script>
 </body>
-        </html>
+  </html>
