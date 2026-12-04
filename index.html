@@ -934,13 +934,11 @@ async function renderLeaderboard() {
   const list = document.getElementById('leaderList');
   list.innerHTML = `<div class="leader-empty">Загрузка...</div>`;
 
-  // Пытаемся загрузить с сервера
   let serverPlayers = null;
   try {
     const r = await fetch(API_URL + '/api/leaderboard');
     if (r.ok) {
         const data = await r.json();
-        // Наш сервер возвращает просто массив, поэтому подстраиваемся
         serverPlayers = Array.isArray(data) ? data : (data.players || null);
     }
   } catch(e) {}
@@ -949,7 +947,6 @@ async function renderLeaderboard() {
 
   if (serverPlayers && serverPlayers.length > 0) {
     players = serverPlayers;
-    // Наш сервер отдаёт userId, а не key, поэтому проверяем по userId
     getIsSelf = (p) => (p.userId === USER_ID);
     getAvatar = (p) => p.photo || genAvatar(p.name);
   } else {
@@ -966,7 +963,6 @@ async function renderLeaderboard() {
   list.innerHTML = players.map((p, i) => {
     const isSelf = getIsSelf(p);
     const av = getAvatar(p);
-    // Наш сервер отдаёт score вместо balance
     const scoreVal = p.score !== undefined ? p.score : p.balance;
     return `<div class="leader-row ${isSelf ? 'self' : ''}">
       <div class="rank">${String(i+1).padStart(2,'0')}</div>
@@ -1614,6 +1610,8 @@ function renderAdminDashboard(sec) {
   const totalBalance = players.reduce((s, p) => s + (parseFloat(p.balance) || 0), 0);
   const drops = loadDropLog();
   const dropsToday = drops.filter(d => Date.now() - d.t < 86400000);
+  const isBanned = ADMIN_CONFIG.bannedPlayers.includes(String(USER_ID));
+  
   sec.innerHTML = `
     <div class="admin-stat-grid">
       <div class="admin-stat"><div class="as-val">${players.length}</div><div class="as-lbl">Локальных</div></div>
@@ -1628,6 +1626,14 @@ function renderAdminDashboard(sec) {
       <div class="admin-row"><div class="ar-label">Техработы</div><input type="checkbox" ${ADMIN_CONFIG.maintenance ? 'checked' : ''} onchange="adminSet('maintenance', this.checked)"></div>
     </div>
     <div class="admin-group">
+      <div class="admin-group-head">Безопасность</div>
+      <div class="admin-row">
+        <div class="ar-label">Ваш статус: ${isBanned ? '<span style="color:var(--red)">ЗАБАНЕН</span>' : '<span style="color:var(--green)">Активен</span>'}</div>
+        <button class="admin-btn success" onclick="adminUnbanSelf()" ${!isBanned ? 'disabled style="opacity:0.3"' : ''}>Разбанить себя</button>
+      </div>
+      <div class="admin-row"><div class="ar-label">Разбанить всех</div><button class="admin-btn" onclick="adminUnbanAll()">Очистить бан-лист</button></div>
+    </div>
+    <div class="admin-group">
       <div class="admin-group-head">Инфо</div>
       <div class="admin-row"><div class="ar-label">Telegram ID</div><span style="font-family:var(--font-mono);font-size:11px;color:var(--gold)">${tgUser?.id || '—'}</span></div>
       <div class="admin-row"><div class="ar-label">User ID</div><span style="font-family:var(--font-mono);font-size:11px;color:var(--gold)">${USER_ID}</span></div>
@@ -1636,6 +1642,19 @@ function renderAdminDashboard(sec) {
 }
 window.adminGiveSelf = function(amt) { balance += amt; updateBalanceUI(); saveDB(); toast(`+${amt} ★`); renderAdminPanel(); renderLeaderboard(); };
 window.adminResetSelf = function() { if (!confirm('Сбросить?')) return; balance = 0; updateBalanceUI(); saveDB(); renderAdminPanel(); renderLeaderboard(); };
+window.adminUnbanSelf = function() { 
+  ADMIN_CONFIG.bannedPlayers = ADMIN_CONFIG.bannedPlayers.filter(id => id !== String(USER_ID)); 
+  saveAdminConfig(ADMIN_CONFIG); 
+  toast('Вы разбанены!'); 
+  renderAdminPanel(); 
+};
+window.adminUnbanAll = function() {
+  if (!confirm('Очистить весь бан-лист?')) return;
+  ADMIN_CONFIG.bannedPlayers = [];
+  saveAdminConfig(ADMIN_CONFIG);
+  toast('Бан-лист очищен!');
+  renderAdminPanel();
+};
 
 function renderAdminCases(sec) {
   sec.innerHTML = CASES.map(c => `
@@ -1855,7 +1874,6 @@ setInterval(() => {
   if (document.getElementById('page-leaderboard').classList.contains('active')) renderLeaderboard();
 }, 30000);
 
-// Периодически напоминаем серверу, что мы тут
 setInterval(() => { if (TG_ID || jonoUsername) apiRegister(); }, 120000);
 </script>
 </body>
