@@ -1837,5 +1837,56 @@ setInterval(() => {
 // Периодически напоминаем серверу, что мы тут
 setInterval(() => { if (TG_ID || jonoUsername) apiRegister(); }, 120000);
 </script>
-</body>
+<!-- Блок для работы онлайн-лидерборда -->
+<script>
+    // ВСТАВЬ СЮДА СВОЮ ССЫЛКУ С RENDER!
+    const API_URL = 'https://site-o8v2.onrender.com'; 
+    
+    // Генерируем уникальный ID для игрока
+    function getUserId() {
+        let id = localStorage.getItem('my_game_user_id');
+        if (!id) {
+            id = 'user_' + Math.random().toString(36).slice(2, 10);
+            localStorage.setItem('my_game_user_id', id);
+        }
+        return id;
+    }
+
+    // Функция отправки счёта на сервер
+    async function sendScoreToServer(playerName, playerScore) {
+        try {
+            await fetch(API_URL + '/api/score', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    userId: getUserId(),
+                    name: playerName || 'Гость',
+                    score: playerScore
+                })
+            });
+            console.log("Счёт отправлен!");
+            loadGlobalLeaderboard(); // Сразу обновляем топ
+        } catch (e) {
+            console.error("Ошибка отправки счёта", e);
+        }
+    }
+
+    // Функция загрузки общего топа
+    async function loadGlobalLeaderboard() {
+        try {
+            const response = await fetch(API_URL + '/api/leaderboard');
+            const data = await response.json();
+            
+            console.log("Данные с сервера:", data); 
+            
+            // ТУТ БУДЕТ ОТРИСОВКА. 
+            // Пока просто выведи в консоль, чтобы проверить, что данные приходят
+        } catch (e) {
+            console.error("Ошибка загрузки топа", e);
+        }
+    }
+
+    // Загружаем при открытии
+    loadGlobalLeaderboard();
+</script></body>
   </html>
