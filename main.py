@@ -6,31 +6,27 @@ from aiogram import Bot, Dispatcher, types
 from aiogram.filters import Command
 from aiogram.types import WebAppInfo, InlineKeyboardMarkup, InlineKeyboardButton
 
-# ==================== НАСТРОЙКИ ====================
-BOT_TOKEN = "9015934248:AAHSyfiSE5FiEOif8RdX3Ndf64Yi5pci4h8" 
-WEBAPP_URL = "https://coinbob123321-code.github.io/Site/"     
-API_HOST = "0.0.0.0"
-API_PORT = 8080
-DB_PATH = "jonostars.db"
+BOT_TOKEN = "9015934248:AAHSyfiSE5FiEOif8RdX3Ndf64Yi5pci4h8"
+WEBAPP_URL = "https://coinbob123321-code.github.io/Site/"
+ADMIN_TG_ID = 8263464763
 START_BONUS = 20
-ADMIN_TG_ID = 8263464763  # Твой ТГ ID
+DB_PATH = "jonostars.db"
 
 bot = Bot(BOT_TOKEN)
 dp = Dispatcher()
 
-# ==================== БД ====================
 async def init_db():
     async with aiosqlite.connect(DB_PATH) as db:
         await db.execute("""
             CREATE TABLE IF NOT EXISTS players (
-                key         TEXT PRIMARY KEY,
-                tg_id       INTEGER,
-                username    TEXT,
-                first_name  TEXT,
-                photo_url   TEXT,
-                balance     REAL DEFAULT 0,
-                first_seen  INTEGER,
-                last_seen   INTEGER
+                key TEXT PRIMARY KEY,
+                tg_id INTEGER,
+                username TEXT,
+                first_name TEXT,
+                photo_url TEXT,
+                balance REAL DEFAULT 0,
+                first_seen INTEGER,
+                last_seen INTEGER
             )
         """)
         try:
@@ -39,31 +35,19 @@ async def init_db():
             await db.execute("ALTER TABLE players ADD COLUMN key TEXT")
             await db.execute("UPDATE players SET key = 'tg_' || tg_id WHERE key IS NULL")
             await db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_key ON players(key)")
-        await db.execute("CREATE INDEX IF NOT EXISTS idx_balance ON players(balance DESC)")
         await db.commit()
 
-async def upsert_player(key: str, tg_id=None, username=None, first_name=None,
-                        photo_url=None):
+async def upsert_player(key, tg_id=None, username=None, first_name=None, photo_url=None):
     now = int(time.time())
     async with aiosqlite.connect(DB_PATH) as db:
         async with db.execute("SELECT key FROM players WHERE key=? OR tg_id=?", (key, tg_id)) as cur:
             exists = await cur.fetchone()
         if exists:
-            await db.execute("""
-                UPDATE players
-                SET key=?, tg_id=COALESCE(?, tg_id), username=COALESCE(?, username),
-                    first_name=COALESCE(?, first_name), photo_url=COALESCE(?, photo_url),
-                    last_seen=?
-                WHERE key = ? OR tg_id = ?
-            """, (key, tg_id, username, first_name, photo_url, now, key, tg_id))
+            await db.execute("UPDATE players SET key=?, tg_id=COALESCE(?, tg_id), username=COALESCE(?, username), first_name=COALESCE(?, first_name), photo_url=COALESCE(?, photo_url), last_seen=? WHERE key = ? OR tg_id = ?", (key, tg_id, username, first_name, photo_url, now, key, tg_id))
         else:
-            await db.execute("""
-                INSERT INTO players (key, tg_id, username, first_name, photo_url, balance, first_seen, last_seen)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """, (key, tg_id, username, first_name, photo_url, START_BONUS, now, now))
+            await db.execute("INSERT INTO players (key, tg_id, username, first_name, photo_url, balance, first_seen, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (key, tg_id, username, first_name, photo_url, START_BONUS, now, now))
         await db.commit()
 
-# ==================== API ====================
 @web.middleware
 async def cors_middleware(request, handler):
     if request.method == "OPTIONS":
@@ -75,7 +59,7 @@ async def cors_middleware(request, handler):
     response.headers['Access-Control-Allow-Headers'] = 'Content-Type'
     return response
 
-async def api_register(request: web.Request):
+async def api_register(request):
     try:
         data = await request.json()
         tg_id = data.get("tg_id")
@@ -83,106 +67,72 @@ async def api_register(request: web.Request):
         if tg_id: key = f"tg_{int(tg_id)}"
         elif jono: key = f"jono_{jono}"
         else: return web.json_response({"ok": False, "error": "no identity"}, status=400)
-        await upsert_player(key=key, tg_id=int(tg_id) if tg_id else None,
-            username=data.get("username"), first_name=data.get("first_name"), photo_url=data.get("photo_url"))
+        await upsert_player(key, tg_id=int(tg_id) if tg_id else None, username=data.get("username"), first_name=data.get("first_name"), photo_url=data.get("photo_url"))
         return web.json_response({"ok": True, "key": key})
     except Exception as e:
         return web.json_response({"ok": False, "error": str(e)}, status=400)
 
-async def api_leaderboard(request: web.Request):
+async def api_leaderboard(request):
     async with aiosqlite.connect(DB_PATH) as db:
-        async with db.execute("SELECT key, tg_id, username, first_name, photo_url, balance FROM players WHERE key IS NOT NULL ORDER BY balance DESC, last_seen DESC LIMIT 200") as cur:
+        async with db.execute("SELECT key, tg_id, username, first_name, photo_url, balance FROM players WHERE key IS NOT NULL ORDER BY balance DESC LIMIT 200") as cur:
             rows = await cur.fetchall()
-    players = []
-    for r in rows:
-        name = ("@" + r[2]) if r[2] else (r[3] or "Пилот")
-        players.append({"key": r[0], "tg_id": r[1], "name": name, "photo": r[4] or "", "balance": round(r[5] or 0, 2)})
+    players = [{"key": r[0], "tg_id": r[1], "name": ("@" + r[2]) if r[2] else (r[3] or "Пилот"), "photo": r[4] or "", "balance": round(r[5] or 0, 2)} for r in rows]
     return web.json_response({"players": players})
 
-async def api_get_balance(request: web.Request):
+async def api_get_balance(request):
     key = request.query.get("key", "")
     async with aiosqlite.connect(DB_PATH) as db:
         async with db.execute("SELECT balance FROM players WHERE key=?", (key,)) as cur:
             row = await cur.fetchone()
     return web.json_response({"balance": round(row[0], 2) if row else 0})
 
-async def api_set_balance(request: web.Request):
+async def api_set_balance(request):
     try:
         data = await request.json()
-        key = data["key"]
-        balance = float(data["balance"])
         async with aiosqlite.connect(DB_PATH) as db:
-            await db.execute("UPDATE players SET balance=? WHERE key=?", (balance, key))
+            await db.execute("UPDATE players SET balance=? WHERE key=?", (float(data["balance"]), data["key"]))
             await db.commit()
         return web.json_response({"ok": True})
     except Exception as e:
         return web.json_response({"ok": False, "error": str(e)}, status=400)
 
-# --- НАШ ГЛАВНЫЙ API ДЛЯ ДРОПА ---
-async def api_notify_drop(request: web.Request):
+async def api_notify_drop(request):
     print("📥 ПОЛУЧЕН ЗАПРОС НА ДРОП!")
     try:
         data = await request.json()
-        print(f"📦 ДАННЫЕ: {data}")
-        
-        jono_user = data.get("jono_user", "Неизвестно")
-        tg_user = data.get("tg_user", "Неизвестно")
-        case_name = data.get("case_name", "Неизвестный кейс")
-        drop_name = data.get("drop_name", "Неизвестно")
-        
-        now = time.strftime("%H:%M:%S", time.localtime())
-
-        msg = (
-            f"🎁 <b>Новый дроп!</b>\n\n"
-            f"👤 Ник в приложении: <b>{jono_user}</b>\n"
-            f"📱 TG Юзер: {tg_user}\n"
-            f"📦 Кейс: <b>{case_name}</b>\n"
-            f"💎 Выпало: <b>{drop_name} ★</b>\n"
-            f"🕒 Время: {now}"
-        )
-        
+        msg = f"🎁 <b>Новый дроп!</b>\n\n👤 Ник: <b>{data.get('jono_user')}</b>\n📱 TG: {data.get('tg_user')}\n📦 Кейс: <b>{data.get('case_name')}</b>\n💎 Выпало: <b>{data.get('drop_name')} ★</b>"
         await bot.send_message(ADMIN_TG_ID, msg, parse_mode="HTML")
-        print("✅ СООБЩЕНИЕ ОТПРАВЛЕНО В ТГ!")
+        print("✅ СООБЩЕНИЕ ОТПРАВЛЕНО!")
         return web.json_response({"ok": True})
     except Exception as e:
         print(f"❌ ОШИБКА: {e}")
         return web.json_response({"ok": False, "error": str(e)}, status=500)
 
-# ==================== СТАТИКА ====================
-async def index(request: web.Request):
-    try:
-        return web.FileResponse("./static/index.html")
-    except FileNotFoundError:
-        return web.Response(text="Server is running. Please use the Telegram Mini App URL.", content_type='text/plain')
+async def index(request):
+    return web.Response(text="Server is running. Please use the Telegram Mini App URL.", content_type='text/plain')
 
-# ==================== БОТ ====================
 @dp.message(Command("start"))
 async def cmd_start(msg: types.Message):
     u = msg.from_user
-    key = f"tg_{u.id}"
-    await upsert_player(key=key, tg_id=u.id, username=u.username, first_name=u.first_name)
-    kb = InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(text="🎰 Открыть JonoStars", web_app=WebAppInfo(url=WEBAPP_URL))
-    ]])
-    await msg.answer(f"Привет, {u.first_name}! 👋\n\nТы уже в общем лидерборде 🏆\nЖми кнопку 👇", reply_markup=kb)
+    await upsert_player(f"tg_{u.id}", u.id, u.username, u.first_name)
+    kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="🎰 Открыть JonoStars", web_app=WebAppInfo(url=WEBAPP_URL))]])
+    await msg.answer(f"Привет, {u.first_name}! 👋\n\nЖми кнопку 👇", reply_markup=kb)
 
-# ==================== ЗАПУСК ====================
 async def main():
     await init_db()
-    app = web.Application(middlewares=[cors_middleware]) 
+    app = web.Application(middlewares=[cors_middleware])
     app.router.add_get("/", index)
     app.router.add_post("/api/register", api_register)
     app.router.add_get("/api/leaderboard", api_leaderboard)
     app.router.add_get("/api/balance", api_get_balance)
     app.router.add_post("/api/set_balance", api_set_balance)
-    app.router.add_post("/api/notify_drop", api_notify_drop) # <--- ДОБАВИЛИ РОУТ
+    app.router.add_post("/api/notify_drop", api_notify_drop)
 
     runner = web.AppRunner(app)
     await runner.setup()
-    site = web.TCPSite(runner, API_HOST, API_PORT)
+    site = web.TCPSite(runner, "0.0.0.0", 8080)
     await site.start()
-
-    print(f"✅ HTTP API запущено на порту :{API_PORT}")
+    print("✅ API и Бот запущены")
     await dp.start_polling(bot)
 
 if __name__ == "__main__":
