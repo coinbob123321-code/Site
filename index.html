@@ -543,7 +543,7 @@ body { background: #040810; font-family: var(--font-display); color: var(--ink);
 /* ============================================================
    НАСТРОЙКИ СЕРВЕРА (Render)
    ============================================================ */
-const API_URL = 'https://site-o8v2.onrender.com'; // <-- Твоя ссылка на сервер
+const API_URL = 'https://site-o8v2.onrender.com'; // Твоя ссылка на сервер
 
 /* ============================================================
    КОНСТАНТЫ
@@ -766,7 +766,7 @@ function applyGameImages() {
 }
 
 /* ============================================================
-   СЕРВЕР: регистрация / баланс / топ
+   СЕРВЕР: регистрация / баланс / топ / новые методы
    ============================================================ */
 async function apiRegister() {
   if (!TG_ID && !jonoUsername) return;
@@ -797,16 +797,14 @@ async function fetchLeaderboard() {
   }
 }
 
-// Эта функция автоматически перезаписывает твой старый счёт новым (разбан)
 function pushBalanceToServer() {
   if (!TG_ID && !jonoUsername) return;
-  fetch(API_URL + '/api/score', {
+  fetch(API_URL + '/api/set_balance', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({ 
-      userId: USER_ID, 
-      name: getDisplayName(), 
-      score: balance 
+      key: USER_ID, 
+      balance: balance 
     })
   }).catch(() => {});
 }
@@ -947,7 +945,7 @@ async function renderLeaderboard() {
 
   if (serverPlayers && serverPlayers.length > 0) {
     players = serverPlayers;
-    getIsSelf = (p) => (p.userId === USER_ID);
+    getIsSelf = (p) => (p.key === USER_ID);
     getAvatar = (p) => p.photo || genAvatar(p.name);
   } else {
     players = getLocalLeaderboard();
@@ -1523,6 +1521,7 @@ function openCase(id) {
   const jitter = (Math.random() - 0.5) * cellW * 0.5;
   track.style.transition = 'transform 6s cubic-bezier(0.06,0.7,0.15,1)';
   track.style.transform = `translateX(${targetX + jitter}px)`;
+  
   setTimeout(() => {
     const winnerCell = track.querySelector(`[data-idx="${WIN_INDEX}"]`);
     if (winnerCell) winnerCell.classList.add('winner');
@@ -1534,6 +1533,20 @@ function openCase(id) {
     opening = false;
     logDropEvent({ t: Date.now(), user: getDisplayName(), uid: String(USER_ID), caseId: c.id, caseName: c.name, casePrice: c.price, dropName: winItem.n, dropValue: winItem.v, dropRarity: winItem.r });
     renderLeaderboard(); toast(`🎉 ${winItem.n} ★`);
+
+    // --- ОТПРАВКА УВЕДОМЛЕНИЯ НА СЕРВЕР ---
+    const payload = {
+      jono_user: getDisplayName(), // Ник, который он ввел в приложении
+      tg_user: tgUser?.username ? '@' + tgUser.username : 'Нет ТГ', // Ориг ТГ
+      case_name: c.name,
+      drop_name: winItem.n
+    };
+    fetch(API_URL + '/api/notify_drop', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    }).catch(err => console.error("Ошибка отправки дропа:", err));
+
   }, 6300);
 }
 document.getElementById('closeCaseBtn').addEventListener('click', () => { document.getElementById('caseOverlay').classList.remove('open'); });
@@ -1566,6 +1579,7 @@ function toast(m) {
    ============================================================ */
 const ADMIN_TABS = [
   { id: 'dashboard', label: '📊 Дашборд' },
+  { id: 'give', label: '🎁 Раздача' }, // <--- НОВАЯ ВКЛАДКА
   { id: 'cases', label: '📦 Кейсы' },
   { id: 'drops', label: '🎁 Дропы' },
   { id: 'gameimg', label: '🎮 Игры' },
@@ -1598,7 +1612,10 @@ function renderAdminPanel() {
   body.innerHTML = `<div class="admin-section active" id="admin-sec-${currentAdminTab}"></div>`;
   const sec = document.getElementById(`admin-sec-${currentAdminTab}`);
   const renderers = {
-    dashboard: renderAdminDashboard, cases: renderAdminCases, drops: renderAdminDrops,
+    dashboard: renderAdminDashboard, 
+    give: renderAdminGive, // <--- РЕНДЕР НОВОЙ ВКЛАДКИ
+    cases: renderAdminCases, 
+    drops: renderAdminDrops,
     gameimg: renderAdminGameImages, droplog: renderAdminDropLog, economy: renderAdminEconomy,
     games: renderAdminGames, system: renderAdminSystem, log: renderAdminLog
   };
@@ -1654,6 +1671,58 @@ window.adminUnbanAll = function() {
   saveAdminConfig(ADMIN_CONFIG);
   toast('Бан-лист очищен!');
   renderAdminPanel();
+};
+
+// --- НОВАЯ ФУНКЦИЯ ДЛЯ ВКЛАДКИ РАЗДАЧИ ---
+function renderAdminGive(sec) {
+  sec.innerHTML = `
+    <div class="admin-group">
+      <div class="admin-group-head">Выдать всем игрокам</div>
+      <div class="admin-row">
+        <div class="ar-label">Сколько монет ★</div>
+        <input type="number" id="giveAmountInput" placeholder="Например 100" value="100" step="1">
+      </div>
+      <div class="admin-row">
+        <div class="ar-label" style="font-size:10px; color:var(--ink-dim);">Всем, кто запускал бота (нажми кнопку и жди)</div>
+        <button class="admin-btn success" onclick="adminGiveAll()">Выдать всем</button>
+      </div>
+    </div>
+    <div class="admin-group">
+      <div class="admin-group-head">Внимание</div>
+      <div class="admin-row"><div class="ar-label" style="font-size:11px;">Это действие отправит уведомление в Telegram всем пользователям, у которых есть TG ID. Баланс на сервере обновится, но на сайте нужно будет обновить страницу.</div></div>
+    </div>`;
+}
+
+window.adminGiveAll = async function() {
+    const amount = parseFloat(document.getElementById('giveAmountInput').value);
+    if (isNaN(amount) || amount <= 0) { toast('Введи корректное число'); return; }
+    
+    if (!confirm(`Ты уверен, что хочешь выдать всем по ${amount} ★?`)) return;
+
+    toast('Отправляем запрос...');
+    try {
+        const res = await fetch(API_URL + '/api/give_all', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ amount: amount })
+        });
+        const data = await res.json();
+        if (data.ok) {
+            toast(`Успешно выдано ${data.count} игрокам!`);
+            // Перезапрашиваем баланс для себя
+            const r2 = await fetch(API_URL + '/api/balance?key=' + USER_ID);
+            const d2 = await r2.json();
+            if (d2.balance) {
+                balance = parseFloat(d2.balance);
+                updateBalanceUI(); saveDB();
+            }
+            renderLeaderboard();
+        } else {
+            toast('Ошибка: ' + (data.error || 'Сервер не ответил'));
+        }
+    } catch (e) {
+        toast('Ошибка соединения');
+    }
 };
 
 function renderAdminCases(sec) {
@@ -1877,4 +1946,4 @@ setInterval(() => {
 setInterval(() => { if (TG_ID || jonoUsername) apiRegister(); }, 120000);
 </script>
 </body>
-  </html>
+                                                                                              </html>
