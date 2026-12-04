@@ -6,27 +6,29 @@ from aiogram import Bot, Dispatcher, types
 from aiogram.filters import Command
 from aiogram.types import WebAppInfo, InlineKeyboardMarkup, InlineKeyboardButton
 
+# ==================== НАСТРОЙКИ ====================
 BOT_TOKEN = "9015934248:AAHSyfiSE5FiEOif8RdX3Ndf64Yi5pci4h8"
 WEBAPP_URL = "https://coinbob123321-code.github.io/Site/"
-ADMIN_TG_ID = 8263464763
+ADMIN_TG_ID = 8263464763 # Твой ID
 START_BONUS = 20
 DB_PATH = "jonostars.db"
 
 bot = Bot(BOT_TOKEN)
 dp = Dispatcher()
 
+# ==================== БД ====================
 async def init_db():
     async with aiosqlite.connect(DB_PATH) as db:
         await db.execute("""
             CREATE TABLE IF NOT EXISTS players (
-                key TEXT PRIMARY KEY,
-                tg_id INTEGER,
-                username TEXT,
-                first_name TEXT,
-                photo_url TEXT,
-                balance REAL DEFAULT 0,
-                first_seen INTEGER,
-                last_seen INTEGER
+                key         TEXT PRIMARY KEY,
+                tg_id       INTEGER,
+                username    TEXT,
+                first_name  TEXT,
+                photo_url   TEXT,
+                balance     REAL DEFAULT 0,
+                first_seen  INTEGER,
+                last_seen   INTEGER
             )
         """)
         try:
@@ -48,6 +50,7 @@ async def upsert_player(key, tg_id=None, username=None, first_name=None, photo_u
             await db.execute("INSERT INTO players (key, tg_id, username, first_name, photo_url, balance, first_seen, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (key, tg_id, username, first_name, photo_url, START_BONUS, now, now))
         await db.commit()
 
+# ==================== API ====================
 @web.middleware
 async def cors_middleware(request, handler):
     if request.method == "OPTIONS":
@@ -96,16 +99,48 @@ async def api_set_balance(request):
     except Exception as e:
         return web.json_response({"ok": False, "error": str(e)}, status=400)
 
+# --- НОВАЯ ФУНКЦИЯ РАЗДАЧИ ---
+async def api_give_all(request):
+    print("📥 ПОЛУЧЕН ЗАПРОС НА РАЗДАЧУ!")
+    try:
+        data = await request.json()
+        amount = float(data.get("amount", 0))
+        if amount <= 0:
+            return web.json_response({"ok": False, "error": "Неверное количество"}, status=400)
+
+        async with aiosqlite.connect(DB_PATH) as db:
+            # Получаем всех, у кого есть TG ID
+            async with db.execute("SELECT tg_id FROM players WHERE tg_id IS NOT NULL") as cur:
+                users = await cur.fetchall()
+            
+            # Начисляем всем баланс
+            await db.execute("UPDATE players SET balance = balance + ? WHERE tg_id IS NOT NULL", (amount,))
+            await db.commit()
+
+        # Рассылка в ТГ
+        success = 0
+        for (tg_id,) in users:
+            try:
+                await bot.send_message(tg_id, f"🎁 <b>Вам начислено {amount} ★!</b>\n\nАдминистрация JonoStars сделала подарок всем игрокам!", parse_mode="HTML")
+                success += 1
+                await asyncio.sleep(0.05)
+            except Exception as e:
+                print(f"Ошибка отправки {tg_id}: {e}")
+
+        print(f"✅ РАЗДАЧА ЗАВЕРШЕНА. Отправлено {success} игрокам.")
+        return web.json_response({"ok": True, "count": success})
+    except Exception as e:
+        print(f"❌ ОШИБКА РАЗДАЧИ: {e}")
+        return web.json_response({"ok": False, "error": str(e)}, status=500)
+
 async def api_notify_drop(request):
     print("📥 ПОЛУЧЕН ЗАПРОС НА ДРОП!")
     try:
         data = await request.json()
         msg = f"🎁 <b>Новый дроп!</b>\n\n👤 Ник: <b>{data.get('jono_user')}</b>\n📱 TG: {data.get('tg_user')}\n📦 Кейс: <b>{data.get('case_name')}</b>\n💎 Выпало: <b>{data.get('drop_name')} ★</b>"
         await bot.send_message(ADMIN_TG_ID, msg, parse_mode="HTML")
-        print("✅ СООБЩЕНИЕ ОТПРАВЛЕНО!")
         return web.json_response({"ok": True})
     except Exception as e:
-        print(f"❌ ОШИБКА: {e}")
         return web.json_response({"ok": False, "error": str(e)}, status=500)
 
 async def index(request):
@@ -126,6 +161,9 @@ async def main():
     app.router.add_get("/api/leaderboard", api_leaderboard)
     app.router.add_get("/api/balance", api_get_balance)
     app.router.add_post("/api/set_balance", api_set_balance)
+    
+    # Роут для раздачи
+    app.router.add_post("/api/give_all", api_give_all)
     app.router.add_post("/api/notify_drop", api_notify_drop)
 
     runner = web.AppRunner(app)
