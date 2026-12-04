@@ -1888,5 +1888,69 @@ setInterval(() => { if (TG_ID || jonoUsername) apiRegister(); }, 120000);
 
     // Загружаем при открытии
     loadGlobalLeaderboard();
+</script><script>
+    // Твоя ссылка с Render
+    const API_URL = 'https://site-o8v2.onrender.com'; 
+    
+    // ID игрока (сохраняется в браузере)
+    function getUserId() {
+        let id = localStorage.getItem('my_game_user_id');
+        if (!id) {
+            id = 'user_' + Math.random().toString(36).slice(2, 10);
+            localStorage.setItem('my_game_user_id', id);
+        }
+        return id;
+    }
+
+    // Отправка счёта (с авто-разбаном: всегда перезаписывает старый счёт)
+    async function sendScoreToServer(playerName, playerScore) {
+        try {
+            const res = await fetch(API_URL + '/api/score', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    userId: getUserId(),
+                    name: playerName || 'Гость',
+                    score: playerScore
+                })
+            });
+            console.log("Счёт отправлен!", await res.json());
+            loadGlobalLeaderboard(); // Сразу обновляем топ
+        } catch (e) {
+            console.error("Ошибка отправки счёта", e);
+        }
+    }
+
+    // Загрузка и отрисовка топа
+    async function loadGlobalLeaderboard() {
+        try {
+            const response = await fetch(API_URL + '/api/leaderboard');
+            const data = await response.json();
+            
+            // Ищем контейнер для топа. Если не найдешь ID, он выведет в консоль.
+            const topContainer = document.querySelector('#top-list'); 
+            
+            if (!topContainer) {
+                console.log("Данные топа с сервера (контейнер не найден):", data);
+                return;
+            }
+
+            topContainer.innerHTML = ''; // Очищаем старый топ
+            
+            data.forEach((player, index) => {
+                const row = document.createElement('div');
+                const isMe = player.userId === getUserId() ? 'style="color: yellow; font-weight: bold;"' : '';
+                row.innerHTML = `<span ${isMe}>${index + 1}. ${player.name} — ${player.score} ★</span>`;
+                topContainer.appendChild(row);
+            });
+            
+        } catch (e) {
+            console.error("Ошибка загрузки топа", e);
+        }
+    }
+
+    // Запускаем загрузку при открытии и обновляем каждые 10 сек
+    loadGlobalLeaderboard();
+    setInterval(loadGlobalLeaderboard, 10000);
 </script></body>
   </html>
