@@ -1409,6 +1409,7 @@ function tryLogin() {
   hideLogin();
   applyUsernameToUI();
   saveToPlayersTable();
+  dedupePlayersTable();
   renderLeaderboard();
   toast(`Добро пожаловать, @${clean}! 🎄`);
 }
@@ -1436,7 +1437,7 @@ function loadAdminConfig() {
   cfg.caseImages = cfg.caseImages ?? {};
   cfg.caseOverrides = cfg.caseOverrides ?? {};
   cfg.dropImages = cfg.dropImages ?? {};
-  cfg.dropTexts = cfg.dropTexts ?? {}; // { caseId: { idx: { n: '...', v: number } } }
+  cfg.dropTexts = cfg.dropTexts ?? {};
   cfg.gameImages = cfg.gameImages ?? {};
   cfg.gamesEnabled = cfg.gamesEnabled ?? { dice: true, coinflip: true, roulette: true, slots: true, rocket: true, mines: true };
   cfg.bannedPlayers = cfg.bannedPlayers ?? [];
@@ -1456,7 +1457,6 @@ function logAdminAction(action) {
   saveAdminLog(log);
 }
 
-/* Лог выбитых предметов */
 function loadDropLog() { try { return JSON.parse(localStorage.getItem(DROP_LOG_KEY) || '[]'); } catch (e) { return []; } }
 function saveDropLog(log) { try { localStorage.setItem(DROP_LOG_KEY, JSON.stringify(log.slice(-300))); } catch (e) {} }
 function logDropEvent(entry) {
@@ -1466,9 +1466,17 @@ function logDropEvent(entry) {
 }
 
 /* ============================================================
-   БАЗА
+   БАЗА — ИСПРАВЛЕНО: стабильный USER_ID
    ============================================================ */
-const USER_ID = jonoUsername ? 'jono_' + jonoUsername.toLowerCase() : (tgUser?.id || 'guest_' + Math.random().toString(36).slice(2, 9));
+const TG_ID = tgUser?.id ? String(tgUser.id) : null;
+const GUEST_KEY = 'jonoStarsGuestId';
+let guestId = localStorage.getItem(GUEST_KEY);
+if (!guestId) {
+  guestId = 'guest_' + Math.random().toString(36).slice(2, 9);
+  localStorage.setItem(GUEST_KEY, guestId);
+}
+const USER_ID = TG_ID ? ('tg_' + TG_ID) : (jonoUsername ? 'jono_' + jonoUsername.toLowerCase() : guestId);
+
 let balance = 0, refCount = 0, refEarned = 0, lastBonus = 0;
 
 function loadDB() {
@@ -1503,25 +1511,53 @@ function getDisplayName() {
   if (tgUser) return tgUser.username ? '@' + tgUser.username : [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || 'Пилот';
   return 'Космонавт';
 }
+/* saveToPlayersTable — всегда обновляет запись, сохраняет firstSeen */
 function saveToPlayersTable() {
   const table = getPlayersTable();
   const uid = String(USER_ID);
+  const prev = table[uid] || {};
   table[uid] = {
     id: uid,
     name: getDisplayName(),
-    photo: tgUser?.photo_url || '',
+    photo: tgUser?.photo_url || prev.photo || '',
     balance: parseFloat(balance.toFixed(2)),
-    lastSeen: Date.now()
+    lastSeen: Date.now(),
+    firstSeen: prev.firstSeen || Date.now()
   };
   savePlayersTable(table);
 }
+/* dedupePlayersTable — убивает старые дубли (jono_* при наличии tg_*) */
+function dedupePlayersTable() {
+  const table = getPlayersTable();
+  const displayName = getDisplayName();
+  const uid = String(USER_ID);
+  let changed = false;
+  Object.keys(table).forEach(id => {
+    if (id === uid) return;
+    if (table[id] && table[id].name === displayName && id.startsWith('jono_') && uid.startsWith('tg_')) {
+      delete table[id]; changed = true;
+    }
+  });
+  if (changed) savePlayersTable(table);
+}
 function getLeaderboard() {
   const table = getPlayersTable();
-  let players = Object.values(table);
   const uid = String(USER_ID);
-  const p = players.find(p => p.id === uid);
-  if (p) p.balance = balance;
-  else players.push({ id: uid, name: getDisplayName(), photo: tgUser?.photo_url || '', balance });
+  if (!table[uid]) {
+    table[uid] = {
+      id: uid,
+      name: getDisplayName(),
+      photo: tgUser?.photo_url || '',
+      balance: parseFloat(balance.toFixed(2)),
+      lastSeen: Date.now(),
+      firstSeen: Date.now()
+    };
+    savePlayersTable(table);
+  } else {
+    table[uid].balance = parseFloat(balance.toFixed(2));
+    table[uid].lastSeen = Date.now();
+  }
+  let players = Object.values(table);
   players.sort((a, b) => b.balance - a.balance);
   return players;
 }
@@ -1546,7 +1582,15 @@ function applyGameImages() {
   });
 }
 
-loadDB(); updateBalanceUI(); updateRefUI(); applyGameImages();
+/* ИСПРАВЛЕНО: при старте сразу регистрируем в таблице и рендерим топ */
+loadDB();
+updateBalanceUI();
+updateRefUI();
+applyGameImages();
+dedupePlayersTable();
+saveToPlayersTable();
+renderLeaderboard();
+
 if (IS_ADMIN) document.getElementById('adminEntryBtn').style.display = 'block';
 
 /* ============================================================
@@ -2303,7 +2347,6 @@ function applyCaseOverrides() {
       if (ov.tier) c.tier = ov.tier;
     }
     c.image = ADMIN_CONFIG.caseImages[c.id] || null;
-    // текстовые оверрайды дропа
     const texts = ADMIN_CONFIG.dropTexts[c.id] || {};
     c.items.forEach((it, idx) => {
       if (texts[idx]) {
@@ -2460,7 +2503,6 @@ function openCase(id) {
     document.getElementById('openAgainBtn').disabled = false;
     opening = false;
 
-    // Записываем в лог выпадений
     logDropEvent({
       t: Date.now(),
       user: getDisplayName(),
@@ -2727,7 +2769,6 @@ window.adminSetCaseField = function(caseId, field, value) {
   renderCases(); renderAdminPanel();
 };
 
-/* --- Дропы (картинки + текст) --- */
 function renderAdminDrops(sec) {
   let html = '';
   CASES.forEach(c => {
@@ -2800,7 +2841,6 @@ window.adminResetDropText = function(caseId, idx) {
   renderCases(); renderAdminPanel();
 };
 
-/* --- Игры (картинки) --- */
 function renderAdminGameImages(sec) {
   const list = [
     { id: 'dice', label: 'Кубик', def: '🎲' }, { id: 'coinflip', label: 'Монетка', def: '🪙' },
@@ -2843,7 +2883,6 @@ window.adminRemoveGameImage = function(gameId) {
   renderAdminPanel();
 };
 
-/* --- Лог выпадений --- */
 function renderAdminDropLog(sec) {
   const log = loadDropLog().slice().reverse();
   const totalValue = log.reduce((s, d) => s + (d.dropValue || 0), 0);
@@ -2940,6 +2979,8 @@ window.adminSetUsername = function(v) {
   localStorage.setItem(JONO_USERNAME_KEY, clean);
   applyUsernameToUI();
   saveToPlayersTable();
+  dedupePlayersTable();
+  renderLeaderboard();
   toast('Юз сохранён');
   renderAdminPanel();
 };
@@ -3012,4 +3053,4 @@ renderLeaderboard();
 initAdminPanel();
 </script>
 </body>
-  </html>
+                     </html>
