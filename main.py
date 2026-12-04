@@ -49,3 +49,7 @@ def get_leaderboard():
     cur = conn.execute("SELECT user_id, name, score FROM scores ORDER BY score DESC LIMIT 10")
     rows = cur.fetchall()
     return [{"userId": uid, "name": name, "score": score} for uid, name, score in rows]
+
+@app.get("/")
+def root():
+    return {"status": "ok"}
