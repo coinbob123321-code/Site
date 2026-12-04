@@ -5,15 +5,13 @@ import sqlite3
 
 app = FastAPI()
 
-# Разрешаем твоему сайту на GitHub Pages делать запросы
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], # Пока разрешаем всем (для теста), потом можно сузить
+    allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# База данных (создастся сама)
 conn = sqlite3.connect("leaderboard.db", check_same_thread=False)
 conn.execute("""
 CREATE TABLE IF NOT EXISTS scores (
