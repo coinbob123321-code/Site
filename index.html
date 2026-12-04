@@ -8,6 +8,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
 :root {
   --ink: #eef2fa; --ink-dim: #8a94b8; --ink-faint: #464c6e;
   --accent: #b8d0ff; --warm: #ffb86b; --warm-strong: #ff9b3d;
@@ -47,6 +48,17 @@ body { background: #040810; font-family: var(--font-display); color: var(--ink);
 .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .section-head h2 { font-size: 22px; font-weight: 700; color: var(--ink); }
 .section-head .code { font-family: var(--font-mono); font-size: 9px; letter-spacing: 1.5px; color: var(--ink-faint); text-transform: uppercase; }
+/* Стили для Инвентаря */
+.inv-item { background: var(--surface-2); border: 1px solid var(--line); padding: 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; clip-path: var(--cut-sm); }
+.inv-icon { font-size: 28px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: var(--surface-3); clip-path: var(--cut-sm); }
+.inv-info { flex: 1; }
+.inv-name { font-size: 14px; font-weight: 700; color: var(--gold); }
+.inv-case { font-family: var(--font-mono); font-size: 9px; color: var(--ink-faint); margin-top: 2px; }
+.inv-actions { display: flex; flex-direction: column; gap: 4px; }
+.inv-btn { border: none; font-family: var(--font-mono); font-size: 9px; font-weight: 700; padding: 6px 10px; cursor: pointer; clip-path: var(--cut-sm); text-transform: uppercase; }
+.inv-btn.sell { background: var(--warm); color: var(--surface); }
+.inv-btn.withdraw { background: var(--green); color: var(--surface); }
+/* Остальные стили */
 .leader-list { display: flex; flex-direction: column; gap: 1px; }
 .leader-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--surface-2); border-left: 2px solid transparent; }
 .leader-row.self { border-left-color: var(--gold); background: linear-gradient(90deg, rgba(232,197,106,0.06), var(--surface-2)); }
@@ -417,6 +429,10 @@ body { background: #040810; font-family: var(--font-display); color: var(--ink);
       <div class="section-head"><h2>Кейсы</h2><span class="code">DROP / 04</span></div>
       <div class="cases-stack" id="casesStack"></div>
     </div>
+    <div class="tab-page" id="page-inventory">
+      <div class="section-head"><h2>Инвентарь</h2><span class="code">VAULT / ITEMS</span></div>
+      <div id="inventoryList"></div>
+    </div>
     <div class="tab-page" id="page-profile">
       <div class="section-head"><h2>Профиль</h2><span class="code">USER / DATA</span></div>
       <div class="profile-hero">
@@ -450,6 +466,7 @@ body { background: #040810; font-family: var(--font-display); color: var(--ink);
       <button class="dock-btn active" data-tab="leaderboard"><span class="ic">🏆</span><span class="lb">Топ</span></button>
       <button class="dock-btn" data-tab="games"><span class="ic">🎮</span><span class="lb">Игры</span></button>
       <button class="dock-btn" data-tab="cases"><span class="ic">📦</span><span class="lb">Кейсы</span></button>
+      <button class="dock-btn" data-tab="inventory"><span class="ic">🎒</span><span class="lb">Инвентарь</span></button>
       <button class="dock-btn" data-tab="profile"><span class="ic">👤</span><span class="lb">Профиль</span></button>
     </div>
   </div>
@@ -543,6 +560,7 @@ const PLAYERS_KEY = 'jonoStarsPlayers_v7';
 const ADMIN_CONFIG_KEY = 'jonoStarsAdminConfig_v3';
 const ADMIN_LOG_KEY = 'jonoStarsAdminLog_v3';
 const DROP_LOG_KEY = 'jonoStarsDropLog_v1';
+const INVENTORY_KEY = 'jonoStarsInventory_v1'; // Ключ для инвентаря
 const ROCKET_HISTORY_KEY = 'jonoStarsRocketHistory_v3';
 const ADMIN_ID = 8263464763;
 const START_BONUS_DEFAULT = 20;
@@ -562,6 +580,79 @@ if (tg) {
   tg.setBackgroundColor('#040810');
   tg.setHeaderColor('#040810');
   if (tg.initDataUnsafe?.user) tgUser = tg.initDataUnsafe.user;
+}
+
+/* ============================================================
+   ИНВЕНТАРЬ
+   ============================================================ */
+function getInventory() {
+  try { return JSON.parse(localStorage.getItem(INVENTORY_KEY + '_' + USER_ID) || '[]'); } catch (e) { return []; }
+}
+function saveInventory(inv) {
+  try { localStorage.setItem(INVENTORY_KEY + '_' + USER_ID, JSON.stringify(inv)); } catch (e) {}
+}
+function renderInventory() {
+  const inv = getInventory();
+  const list = document.getElementById('inventoryList');
+  
+  if (!inv.length) {
+    list.innerHTML = `<div class="leader-empty"><span class="big">🎒</span>Твой инвентарь пуст.<br>Открывай кейсы, чтобы получить предметы!</div>`;
+    return;
+  }
+
+  list.innerHTML = inv.map((item, index) => {
+    return `
+      <div class="inv-item">
+        <div class="inv-icon">${item.icon}</div>
+        <div class="inv-info">
+          <div class="inv-name">${item.name} ★</div>
+          <div class="inv-case">Из кейса: ${item.caseName}</div>
+        </div>
+        <div class="inv-actions">
+          <button class="inv-btn sell" onclick="sellItem(${index})">Продать</button>
+          <button class="inv-btn withdraw" onclick="withdrawItem(${index})">Вывести</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.sellItem = function(index) {
+  let inv = getInventory();
+  const item = inv[index];
+  if (!item) return;
+  
+  balance += item.value;
+  updateBalanceUI(); saveDB();
+  inv.splice(index, 1);
+  saveInventory(inv);
+  renderInventory();
+  toast(`Продано за ${item.value} ★`);
+}
+
+window.withdrawItem = function(index) {
+  let inv = getInventory();
+  const item = inv[index];
+  if (!item) return;
+
+  const payload = {
+    jono_user: getDisplayName(), 
+    tg_user: tgUser?.username ? '@' + tgUser.username : 'Нет ТГ',
+    case_name: item.caseName,
+    drop_name: item.name
+  };
+  
+  fetch(API_URL + '/api/notify_drop', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+  }).catch(err => console.error("Ошибка вывода:", err));
+
+  toast(`Заявка на вывод "${item.name} ★" отправлена!`);
+  
+  inv.splice(index, 1);
+  saveInventory(inv);
+  renderInventory();
 }
 
 /* ============================================================
@@ -889,6 +980,7 @@ const pages = {
   leaderboard: document.getElementById('page-leaderboard'),
   games: document.getElementById('page-games'),
   cases: document.getElementById('page-cases'),
+  inventory: document.getElementById('page-inventory'),
   profile: document.getElementById('page-profile')
 };
 const contentEl = document.getElementById('content');
@@ -900,6 +992,7 @@ dockBtns.forEach(btn => {
     pages[btn.dataset.tab].classList.add('active');
     contentEl.scrollTop = 0;
     if (btn.dataset.tab === 'leaderboard') renderLeaderboard();
+    if (btn.dataset.tab === 'inventory') renderInventory();
     if (btn.dataset.tab === 'profile') updateBonusUI();
   });
 });
@@ -1364,7 +1457,7 @@ function playSlots(stake) {
 }
 
 /* ============================================================
-   КЕЙСЫ
+   КЕЙСЫ (ОБНОВЛЕНО ДЛЯ ИНВЕНТАРЯ)
    ============================================================ */
 const CASES = [
   { id: 'starter', name: 'Стартовый', price: 10, icon: '🎄', tier: 'common', desc: 'Стартовый дроп',
@@ -1514,28 +1607,27 @@ function openCase(id) {
   setTimeout(() => {
     const winnerCell = track.querySelector(`[data-idx="${WIN_INDEX}"]`);
     if (winnerCell) winnerCell.classList.add('winner');
-    balance += winItem.v; updateBalanceUI(); saveDB();
-    result.innerHTML = `ПОЛУЧЕНО <span class="drop-name">${winItem.i} ${winItem.n} ★</span>`;
+    
+    // ДОБАВЛЯЕМ В ИНВЕНТАРЬ, А НЕ НА БАЛАНС
+    const inventory = getInventory();
+    inventory.push({
+      name: winItem.n,
+      value: winItem.v,
+      icon: winItem.i,
+      caseName: c.name,
+      date: Date.now()
+    });
+    saveInventory(inventory);
+
+    result.innerHTML = `ПОЛУЧЕНО <span class="drop-name">${winItem.i} ${winItem.n} ★</span><br><small style="color:var(--ink-dim)">Отправлено в инвентарь</small>`;
     result.className = 'cs2-result win';
     document.getElementById('closeCaseBtn').disabled = false;
     document.getElementById('openAgainBtn').disabled = false;
     opening = false;
+    
     logDropEvent({ t: Date.now(), user: getDisplayName(), uid: String(USER_ID), caseId: c.id, caseName: c.name, casePrice: c.price, dropName: winItem.n, dropValue: winItem.v, dropRarity: winItem.r });
-    renderLeaderboard(); toast(`🎉 ${winItem.n} ★`);
-
-    // --- ОТПРАВКА УВЕДОМЛЕНИЯ НА СЕРВЕР ---
-    const payload = {
-      jono_user: getDisplayName(), 
-      tg_user: tgUser?.username ? '@' + tgUser.username : 'Нет ТГ',
-      case_name: c.name,
-      drop_name: winItem.n
-    };
-    fetch(API_URL + '/api/notify_drop', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-    }).catch(err => console.error("Ошибка отправки дропа:", err));
-
+    renderLeaderboard(); 
+    toast(`🎉 ${winItem.n} ★ в инвентаре!`);
   }, 6300);
 }
 document.getElementById('closeCaseBtn').addEventListener('click', () => { document.getElementById('caseOverlay').classList.remove('open'); });
@@ -1933,4 +2025,4 @@ setInterval(() => {
 setInterval(() => { if (TG_ID || jonoUsername) apiRegister(); }, 120000);
 </script>
 </body>
-                                                                                                                                                                                                    </html>
+  </html>
