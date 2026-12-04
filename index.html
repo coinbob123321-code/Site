@@ -8,7 +8,6 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
-
 :root {
   --ink: #eef2fa; --ink-dim: #8a94b8; --ink-faint: #464c6e;
   --accent: #b8d0ff; --warm: #ffb86b; --warm-strong: #ff9b3d;
@@ -23,21 +22,11 @@
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; overflow: hidden; }
 body { background: #040810; font-family: var(--font-display); color: var(--ink); display: flex; justify-content: center; align-items: center; user-select: none; }
-#space-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden;
-  background: radial-gradient(ellipse 130% 80% at 50% -10%, rgba(60,100,180,0.22), transparent 60%),
-    radial-gradient(ellipse 90% 60% at 100% 100%, rgba(255,140,80,0.06), transparent 60%), #040810; }
+#space-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: radial-gradient(ellipse 130% 80% at 50% -10%, rgba(60,100,180,0.22), transparent 60%), radial-gradient(ellipse 90% 60% at 100% 100%, rgba(255,140,80,0.06), transparent 60%), #040810; }
 #space-bg canvas { display: block; width: 100%; height: 100%; }
 .frost-overlay { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
-.grid-overlay { position: fixed; inset: 0; z-index: 1; pointer-events: none;
-  background-image: linear-gradient(rgba(184,208,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(184,208,255,0.02) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse 90% 70% at 50% 40%, #000 30%, transparent 80%);
-  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 40%, #000 30%, transparent 80%); }
-.app { position: relative; z-index: 10; width: 100%; max-width: 430px; height: 100vh; max-height: 900px;
-  display: flex; flex-direction: column; background: rgba(8,12,24,0.85);
-  backdrop-filter: blur(24px) saturate(130%); -webkit-backdrop-filter: blur(24px) saturate(130%);
-  border: 1px solid var(--line); overflow: hidden;
-  box-shadow: 0 0 0 1px rgba(0,0,0,0.5), 0 0 100px rgba(80,100,180,0.1), 0 50px 120px rgba(0,0,0,0.9); }
+.grid-overlay { position: fixed; inset: 0; z-index: 1; pointer-events: none; background-image: linear-gradient(rgba(184,208,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(184,208,255,0.02) 1px, transparent 1px); background-size: 44px 44px; mask-image: radial-gradient(ellipse 90% 70% at 50% 40%, #000 30%, transparent 80%); -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 40%, #000 30%, transparent 80%); }
+.app { position: relative; z-index: 10; width: 100%; max-width: 430px; height: 100vh; max-height: 900px; display: flex; flex-direction: column; background: rgba(8,12,24,0.85); backdrop-filter: blur(24px) saturate(130%); -webkit-backdrop-filter: blur(24px) saturate(130%); border: 1px solid var(--line); overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,0.5), 0 0 100px rgba(80,100,180,0.1), 0 50px 120px rgba(0,0,0,0.9); }
 @media (min-width: 500px) { .app { border-radius: 4px; height: 92vh; } }
 .header { display: flex; align-items: center; justify-content: space-between; padding: 22px 20px 14px; flex-shrink: 0; border-bottom: 1px solid var(--line); }
 .user-block { display: flex; align-items: center; gap: 12px; }
@@ -97,16 +86,16 @@ body { background: #040810; font-family: var(--font-display); color: var(--ink);
 .dice-face { position: absolute; width: 110px; height: 110px; background: linear-gradient(145deg,#2a3555,#151b30); border: 2px solid var(--line-bright); display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(3,1fr); padding: 14px; gap: 4px; backface-visibility: hidden; }
 .dice-face span { width: 100%; height: 100%; background: var(--ink); border-radius: 50%; opacity: 0; }
 .dice-face.f1 span:nth-child(5), .dice-face.f2 span:nth-child(1), .dice-face.f2 span:nth-child(9), .dice-face.f3 span:nth-child(1), .dice-face.f3 span:nth-child(5), .dice-face.f3 span:nth-child(9), .dice-face.f4 span:nth-child(1), .dice-face.f4 span:nth-child(3), .dice-face.f4 span:nth-child(7), .dice-face.f4 span:nth-child(9), .dice-face.f5 span:nth-child(1), .dice-face.f5 span:nth-child(3), .dice-face.f5 span:nth-child(5), .dice-face.f5 span:nth-child(7), .dice-face.f5 span:nth-child(9), .dice-face.f6 span:nth-child(1), .dice-face.f6 span:nth-child(3), .dice-face.f6 span:nth-child(4), .dice-face.f6 span:nth-child(6), .dice-face.f6 span:nth-child(7), .dice-face.f6 span:nth-child(9) { opacity: 1; }
-.dice-face.front  { transform: translateZ(55px); }
-.dice-face.back   { transform: rotateY(180deg) translateZ(55px); }
-.dice-face.right  { transform: rotateY(90deg) translateZ(55px); }
-.dice-face.left   { transform: rotateY(-90deg) translateZ(55px); }
-.dice-face.top    { transform: rotateX(90deg) translateZ(55px); }
+.dice-face.front { transform: translateZ(55px); }
+.dice-face.back { transform: rotateY(180deg) translateZ(55px); }
+.dice-face.right { transform: rotateY(90deg) translateZ(55px); }
+.dice-face.left { transform: rotateY(-90deg) translateZ(55px); }
+.dice-face.top { transform: rotateX(90deg) translateZ(55px); }
 .dice-face.bottom { transform: rotateX(-90deg) translateZ(55px); }
 .coin-wrap { width: 110px; height: 110px; position: relative; transform-style: preserve-3d; transition: transform 1.8s cubic-bezier(0.3,0.1,0.4,1); }
 .coin-face { position: absolute; width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff5c4, #e8c56a 40%, #b09030 80%); border: 3px solid #fff5c4; display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: 900; color: #4a3000; backface-visibility: hidden; }
 .coin-front { transform: translateZ(4px); }
-.coin-back  { transform: rotateY(180deg) translateZ(4px); }
+.coin-back { transform: rotateY(180deg) translateZ(4px); }
 .slots-machine { display: flex; gap: 8px; padding: 20px; background: linear-gradient(180deg,#1a2240,#0a1225); border: 2px solid var(--line-bright); border-radius: 6px; }
 .slot-cell { width: 70px; height: 88px; background: var(--surface); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 40px; border-radius: 3px; }
 .roulette-wheel-wrap { position: relative; width: 230px; height: 230px; display: flex; align-items: center; justify-content: center; }
@@ -766,7 +755,7 @@ function applyGameImages() {
 }
 
 /* ============================================================
-   СЕРВЕР: регистрация / баланс / топ / новые методы
+   СЕРВЕР: регистрация / баланс / топ
    ============================================================ */
 async function apiRegister() {
   if (!TG_ID && !jonoUsername) return;
@@ -1536,8 +1525,8 @@ function openCase(id) {
 
     // --- ОТПРАВКА УВЕДОМЛЕНИЯ НА СЕРВЕР ---
     const payload = {
-      jono_user: getDisplayName(), // Ник, который он ввел в приложении
-      tg_user: tgUser?.username ? '@' + tgUser.username : 'Нет ТГ', // Ориг ТГ
+      jono_user: getDisplayName(), 
+      tg_user: tgUser?.username ? '@' + tgUser.username : 'Нет ТГ',
       case_name: c.name,
       drop_name: winItem.n
     };
@@ -1579,7 +1568,7 @@ function toast(m) {
    ============================================================ */
 const ADMIN_TABS = [
   { id: 'dashboard', label: '📊 Дашборд' },
-  { id: 'give', label: '🎁 Раздача' }, // <--- НОВАЯ ВКЛАДКА
+  { id: 'give', label: '🎁 Раздача' }, 
   { id: 'cases', label: '📦 Кейсы' },
   { id: 'drops', label: '🎁 Дропы' },
   { id: 'gameimg', label: '🎮 Игры' },
@@ -1613,7 +1602,7 @@ function renderAdminPanel() {
   const sec = document.getElementById(`admin-sec-${currentAdminTab}`);
   const renderers = {
     dashboard: renderAdminDashboard, 
-    give: renderAdminGive, // <--- РЕНДЕР НОВОЙ ВКЛАДКИ
+    give: renderAdminGive, 
     cases: renderAdminCases, 
     drops: renderAdminDrops,
     gameimg: renderAdminGameImages, droplog: renderAdminDropLog, economy: renderAdminEconomy,
@@ -1673,7 +1662,6 @@ window.adminUnbanAll = function() {
   renderAdminPanel();
 };
 
-// --- НОВАЯ ФУНКЦИЯ ДЛЯ ВКЛАДКИ РАЗДАЧИ ---
 function renderAdminGive(sec) {
   sec.innerHTML = `
     <div class="admin-group">
@@ -1709,7 +1697,6 @@ window.adminGiveAll = async function() {
         const data = await res.json();
         if (data.ok) {
             toast(`Успешно выдано ${data.count} игрокам!`);
-            // Перезапрашиваем баланс для себя
             const r2 = await fetch(API_URL + '/api/balance?key=' + USER_ID);
             const d2 = await r2.json();
             if (d2.balance) {
@@ -1946,4 +1933,4 @@ setInterval(() => {
 setInterval(() => { if (TG_ID || jonoUsername) apiRegister(); }, 120000);
 </script>
 </body>
-                                                                                              </html>
+                                                                                                                                                                                                    </html>
