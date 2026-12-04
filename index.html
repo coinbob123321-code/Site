@@ -541,9 +541,13 @@ body { background: #040810; font-family: var(--font-display); color: var(--ink);
 
 <script>
 /* ============================================================
+   НАСТРОЙКИ СЕРВЕРА (Render)
+   ============================================================ */
+const API_URL = 'https://site-o8v2.onrender.com'; // <-- Твоя ссылка на сервер
+
+/* ============================================================
    КОНСТАНТЫ
    ============================================================ */
-const API_URL = ''; // пусто = тот же домен. Или 'https://твой-api-домен'
 const BOT_USERNAME = 'your_bot';
 const DB_KEY = 'jonoStarsDB_v13';
 const PLAYERS_KEY = 'jonoStarsPlayers_v7';
@@ -765,7 +769,6 @@ function applyGameImages() {
    СЕРВЕР: регистрация / баланс / топ
    ============================================================ */
 async function apiRegister() {
-  // регистрируемся всегда — есть tg_id или jono_username
   if (!TG_ID && !jonoUsername) return;
   try {
     await fetch(API_URL + '/api/register', {
@@ -779,7 +782,6 @@ async function apiRegister() {
         photo_url: tgUser?.photo_url || ''
       })
     });
-    console.log('[api] registered', USER_ID);
   } catch(e) { console.warn('[api] register failed', e); }
 }
 
@@ -795,12 +797,17 @@ async function fetchLeaderboard() {
   }
 }
 
+// Эта функция автоматически перезаписывает твой старый счёт новым (разбан)
 function pushBalanceToServer() {
   if (!TG_ID && !jonoUsername) return;
-  fetch(API_URL + '/api/set_balance', {
+  fetch(API_URL + '/api/score', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({ key: USER_ID, balance: balance })
+    body: JSON.stringify({ 
+      userId: USER_ID, 
+      name: getDisplayName(), 
+      score: balance 
+    })
   }).catch(() => {});
 }
 
@@ -927,12 +934,23 @@ async function renderLeaderboard() {
   const list = document.getElementById('leaderList');
   list.innerHTML = `<div class="leader-empty">Загрузка...</div>`;
 
-  const serverPlayers = await fetchLeaderboard();
+  // Пытаемся загрузить с сервера
+  let serverPlayers = null;
+  try {
+    const r = await fetch(API_URL + '/api/leaderboard');
+    if (r.ok) {
+        const data = await r.json();
+        // Наш сервер возвращает просто массив, поэтому подстраиваемся
+        serverPlayers = Array.isArray(data) ? data : (data.players || null);
+    }
+  } catch(e) {}
+
   let players, getIsSelf, getAvatar;
 
-  if (serverPlayers && Array.isArray(serverPlayers) && serverPlayers.length > 0) {
+  if (serverPlayers && serverPlayers.length > 0) {
     players = serverPlayers;
-    getIsSelf = (p) => (TG_ID && p.key === 'tg_' + TG_ID) || (jonoUsername && p.key === 'jono_' + jonoUsername.toLowerCase()) || p.key === USER_ID;
+    // Наш сервер отдаёт userId, а не key, поэтому проверяем по userId
+    getIsSelf = (p) => (p.userId === USER_ID);
     getAvatar = (p) => p.photo || genAvatar(p.name);
   } else {
     players = getLocalLeaderboard();
@@ -948,11 +966,13 @@ async function renderLeaderboard() {
   list.innerHTML = players.map((p, i) => {
     const isSelf = getIsSelf(p);
     const av = getAvatar(p);
+    // Наш сервер отдаёт score вместо balance
+    const scoreVal = p.score !== undefined ? p.score : p.balance;
     return `<div class="leader-row ${isSelf ? 'self' : ''}">
       <div class="rank">${String(i+1).padStart(2,'0')}</div>
       <img class="leader-av" src="${av}" alt="">
       <div class="leader-data"><div class="leader-name">${p.name}</div><div class="leader-sub">${isSelf ? 'Вы' : 'Пилот'}</div></div>
-      <div class="leader-money">${fmt(p.balance)} ★</div>
+      <div class="leader-money">${fmt(scoreVal)} ★</div>
     </div>`;
   }).join('');
 }
@@ -1058,6 +1078,7 @@ function generateCrashPoint() {
   const raw = Math.pow((1 - ROCKET_HOUSE_EDGE) / u, 1 / ROCKET_ALPHA);
   return Math.max(1.00, Math.min(10000, Math.floor(raw * 100) / 100));
 }
+
 function loadRocketHistory() { try { return JSON.parse(localStorage.getItem(ROCKET_HISTORY_KEY) || '[]'); } catch (e) { return []; } }
 function saveRocketHistory(arr) { try { localStorage.setItem(ROCKET_HISTORY_KEY, JSON.stringify(arr.slice(-30))); } catch (e) {} }
 function renderRocketStage() {
@@ -1837,120 +1858,5 @@ setInterval(() => {
 // Периодически напоминаем серверу, что мы тут
 setInterval(() => { if (TG_ID || jonoUsername) apiRegister(); }, 120000);
 </script>
-<!-- Блок для работы онлайн-лидерборда -->
-<script>
-    // ВСТАВЬ СЮДА СВОЮ ССЫЛКУ С RENDER!
-    const API_URL = 'https://site-o8v2.onrender.com'; 
-    
-    // Генерируем уникальный ID для игрока
-    function getUserId() {
-        let id = localStorage.getItem('my_game_user_id');
-        if (!id) {
-            id = 'user_' + Math.random().toString(36).slice(2, 10);
-            localStorage.setItem('my_game_user_id', id);
-        }
-        return id;
-    }
-
-    // Функция отправки счёта на сервер
-    async function sendScoreToServer(playerName, playerScore) {
-        try {
-            await fetch(API_URL + '/api/score', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    userId: getUserId(),
-                    name: playerName || 'Гость',
-                    score: playerScore
-                })
-            });
-            console.log("Счёт отправлен!");
-            loadGlobalLeaderboard(); // Сразу обновляем топ
-        } catch (e) {
-            console.error("Ошибка отправки счёта", e);
-        }
-    }
-
-    // Функция загрузки общего топа
-    async function loadGlobalLeaderboard() {
-        try {
-            const response = await fetch(API_URL + '/api/leaderboard');
-            const data = await response.json();
-            
-            console.log("Данные с сервера:", data); 
-            
-            // ТУТ БУДЕТ ОТРИСОВКА. 
-            // Пока просто выведи в консоль, чтобы проверить, что данные приходят
-        } catch (e) {
-            console.error("Ошибка загрузки топа", e);
-        }
-    }
-
-    // Загружаем при открытии
-    loadGlobalLeaderboard();
-</script><script>
-    // Твоя ссылка с Render
-    const API_URL = 'https://site-o8v2.onrender.com'; 
-    
-    // ID игрока (сохраняется в браузере)
-    function getUserId() {
-        let id = localStorage.getItem('my_game_user_id');
-        if (!id) {
-            id = 'user_' + Math.random().toString(36).slice(2, 10);
-            localStorage.setItem('my_game_user_id', id);
-        }
-        return id;
-    }
-
-    // Отправка счёта (с авто-разбаном: всегда перезаписывает старый счёт)
-    async function sendScoreToServer(playerName, playerScore) {
-        try {
-            const res = await fetch(API_URL + '/api/score', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    userId: getUserId(),
-                    name: playerName || 'Гость',
-                    score: playerScore
-                })
-            });
-            console.log("Счёт отправлен!", await res.json());
-            loadGlobalLeaderboard(); // Сразу обновляем топ
-        } catch (e) {
-            console.error("Ошибка отправки счёта", e);
-        }
-    }
-
-    // Загрузка и отрисовка топа
-    async function loadGlobalLeaderboard() {
-        try {
-            const response = await fetch(API_URL + '/api/leaderboard');
-            const data = await response.json();
-            
-            // Ищем контейнер для топа. Если не найдешь ID, он выведет в консоль.
-            const topContainer = document.querySelector('#top-list'); 
-            
-            if (!topContainer) {
-                console.log("Данные топа с сервера (контейнер не найден):", data);
-                return;
-            }
-
-            topContainer.innerHTML = ''; // Очищаем старый топ
-            
-            data.forEach((player, index) => {
-                const row = document.createElement('div');
-                const isMe = player.userId === getUserId() ? 'style="color: yellow; font-weight: bold;"' : '';
-                row.innerHTML = `<span ${isMe}>${index + 1}. ${player.name} — ${player.score} ★</span>`;
-                topContainer.appendChild(row);
-            });
-            
-        } catch (e) {
-            console.error("Ошибка загрузки топа", e);
-        }
-    }
-
-    // Запускаем загрузку при открытии и обновляем каждые 10 сек
-    loadGlobalLeaderboard();
-    setInterval(loadGlobalLeaderboard, 10000);
-</script></body>
+</body>
   </html>
