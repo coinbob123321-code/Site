@@ -1329,6 +1329,7 @@ body {
 /* ============================================================
    КОНСТАНТЫ
    ============================================================ */
+const API_URL = window.JONOSTARS_API || 'https://твой-домен'; // <-- поменяй на свой домен API
 const BOT_USERNAME = 'your_bot';
 const DB_KEY = 'jonoStarsDB_v13';
 const PLAYERS_KEY = 'jonoStarsPlayers_v7';
@@ -1346,7 +1347,7 @@ const ROCKET_ALPHA = 1.8;
 const MINES_HOUSE_EDGE = 0.03;
 
 /* ============================================================
-   TELEGRAM + ЛОГИН
+   TELEGRAM + API
    ============================================================ */
 const tg = window.Telegram?.WebApp;
 let tgUser = null;
@@ -1357,6 +1358,51 @@ if (tg) {
   if (tg.initDataUnsafe?.user) tgUser = tg.initDataUnsafe.user;
 }
 
+/* Регистрация на сервере (сразу при открытии мини-аппа) */
+async function apiRegister() {
+  if (!tgUser?.id) return;
+  try {
+    await fetch(API_URL + '/api/register', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        tg_id: tgUser.id,
+        username: tgUser.username || '',
+        first_name: tgUser.first_name || '',
+        photo_url: tgUser.photo_url || ''
+      })
+    });
+  } catch(e) { console.warn('register failed', e); }
+}
+
+/* Серверный лидерборд */
+async function fetchLeaderboard() {
+  try {
+    const r = await fetch(API_URL + '/api/leaderboard');
+    if (!r.ok) throw new Error('bad status');
+    const data = await r.json();
+    return data.players || [];
+  } catch(e) {
+    console.warn('leaderboard failed, fallback local', e);
+    return null; // null = используем локальный
+  }
+}
+
+/* Отправка баланса на сервер */
+function pushBalanceToServer() {
+  if (!tgUser?.id) return;
+  fetch(API_URL + '/api/set_balance', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ tg_id: tgUser.id, balance: balance })
+  }).catch(() => {});
+}
+
+apiRegister();
+
+/* ============================================================
+   ЛОГИН (username из JonoGram)
+   ============================================================ */
 let jonoUsername = localStorage.getItem(JONO_USERNAME_KEY) || '';
 const loginOverlay = document.getElementById('loginOverlay');
 const loginInput = document.getElementById('loginInput');
@@ -1404,13 +1450,31 @@ function tryLogin() {
     return;
   }
   loginError.textContent = '';
+  const oldUserId = USER_ID;
   jonoUsername = clean;
   localStorage.setItem(JONO_USERNAME_KEY, clean);
+  USER_ID = computeUserId();
+
+  if (oldUserId && oldUserId !== USER_ID) {
+    try {
+      const oldRaw = localStorage.getItem(DB_KEY + '_' + oldUserId);
+      if (oldRaw && !localStorage.getItem(DB_KEY + '_' + USER_ID)) {
+        localStorage.setItem(DB_KEY + '_' + USER_ID, oldRaw);
+      }
+      localStorage.removeItem(DB_KEY + '_' + oldUserId);
+      const table = getPlayersTable();
+      if (table[oldUserId]) { delete table[oldUserId]; savePlayersTable(table); }
+    } catch (e) {}
+  }
+
   hideLogin();
   applyUsernameToUI();
+  loadDB();
+  updateBalanceUI();
   saveToPlayersTable();
   dedupePlayersTable();
   renderLeaderboard();
+  apiRegister();
   toast(`Добро пожаловать, @${clean}! 🎄`);
 }
 if (jonoUsername) { hideLogin(); applyUsernameToUI(); }
@@ -1466,7 +1530,7 @@ function logDropEvent(entry) {
 }
 
 /* ============================================================
-   БАЗА — ИСПРАВЛЕНО: стабильный USER_ID
+   БАЗА — USER_ID пересчитываемый
    ============================================================ */
 const TG_ID = tgUser?.id ? String(tgUser.id) : null;
 const GUEST_KEY = 'jonoStarsGuestId';
@@ -1475,7 +1539,12 @@ if (!guestId) {
   guestId = 'guest_' + Math.random().toString(36).slice(2, 9);
   localStorage.setItem(GUEST_KEY, guestId);
 }
-const USER_ID = TG_ID ? ('tg_' + TG_ID) : (jonoUsername ? 'jono_' + jonoUsername.toLowerCase() : guestId);
+function computeUserId() {
+  if (TG_ID) return 'tg_' + TG_ID;
+  if (jonoUsername) return 'jono_' + jonoUsername.toLowerCase();
+  return guestId;
+}
+let USER_ID = computeUserId();
 
 let balance = 0, refCount = 0, refEarned = 0, lastBonus = 0;
 
@@ -1501,6 +1570,7 @@ function saveDB() {
       balance: balance.toFixed(2), refCount, refEarned: refEarned.toFixed(2), lastBonus, lastUpdate: Date.now()
     }));
     saveToPlayersTable();
+    pushBalanceToServer();
   } catch (e) {}
 }
 function getPlayersTable() { try { return JSON.parse(localStorage.getItem(PLAYERS_KEY) || '{}'); } catch (e) { return {}; } }
@@ -1511,7 +1581,6 @@ function getDisplayName() {
   if (tgUser) return tgUser.username ? '@' + tgUser.username : [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || 'Пилот';
   return 'Космонавт';
 }
-/* saveToPlayersTable — всегда обновляет запись, сохраняет firstSeen */
 function saveToPlayersTable() {
   const table = getPlayersTable();
   const uid = String(USER_ID);
@@ -1526,7 +1595,6 @@ function saveToPlayersTable() {
   };
   savePlayersTable(table);
 }
-/* dedupePlayersTable — убивает старые дубли (jono_* при наличии tg_*) */
 function dedupePlayersTable() {
   const table = getPlayersTable();
   const displayName = getDisplayName();
@@ -1534,23 +1602,20 @@ function dedupePlayersTable() {
   let changed = false;
   Object.keys(table).forEach(id => {
     if (id === uid) return;
-    if (table[id] && table[id].name === displayName && id.startsWith('jono_') && uid.startsWith('tg_')) {
+    if (table[id] && table[id].name === displayName) {
       delete table[id]; changed = true;
     }
   });
   if (changed) savePlayersTable(table);
 }
-function getLeaderboard() {
+
+function getLocalLeaderboard() {
   const table = getPlayersTable();
   const uid = String(USER_ID);
   if (!table[uid]) {
     table[uid] = {
-      id: uid,
-      name: getDisplayName(),
-      photo: tgUser?.photo_url || '',
-      balance: parseFloat(balance.toFixed(2)),
-      lastSeen: Date.now(),
-      firstSeen: Date.now()
+      id: uid, name: getDisplayName(), photo: tgUser?.photo_url || '',
+      balance: parseFloat(balance.toFixed(2)), lastSeen: Date.now(), firstSeen: Date.now()
     };
     savePlayersTable(table);
   } else {
@@ -1562,7 +1627,7 @@ function getLeaderboard() {
   return players;
 }
 
-function fmt(n) { return n.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function fmt(n) { return Number(n || 0).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function updateBalanceUI() {
   document.getElementById('headerBalance').textContent = fmt(balance);
   document.getElementById('profileBalance').textContent = fmt(balance);
@@ -1582,14 +1647,12 @@ function applyGameImages() {
   });
 }
 
-/* ИСПРАВЛЕНО: при старте сразу регистрируем в таблице и рендерим топ */
 loadDB();
 updateBalanceUI();
 updateRefUI();
 applyGameImages();
 dedupePlayersTable();
-saveToPlayersTable();
-renderLeaderboard();
+if (TG_ID || jonoUsername) saveToPlayersTable();
 
 if (IS_ADMIN) document.getElementById('adminEntryBtn').style.display = 'block';
 
@@ -1705,7 +1768,7 @@ dockBtns.forEach(btn => {
 });
 
 /* ============================================================
-   ЛИДЕРБОРД
+   ЛИДЕРБОРД — с сервера (или локальный fallback)
    ============================================================ */
 function genAvatar(name) {
   const colors = ['#b8d0ff','#8fb0ff','#6a8ec8','#5a6aa8','#ffb86b','#c0a050'];
@@ -1717,16 +1780,32 @@ function genAvatar(name) {
     </svg>`
   );
 }
-function renderLeaderboard() {
-  const players = getLeaderboard();
+async function renderLeaderboard() {
   const list = document.getElementById('leaderList');
+  list.innerHTML = `<div class="leader-empty">Загрузка...</div>`;
+
+  const serverPlayers = await fetchLeaderboard();
+
+  let players, getIsSelf, getAvatar;
+  if (serverPlayers && Array.isArray(serverPlayers)) {
+    players = serverPlayers;
+    getIsSelf = (p) => tgUser && p.tg_id === tgUser.id;
+    getAvatar = (p) => p.photo || genAvatar(p.name);
+  } else {
+    // fallback — локальный топ
+    players = getLocalLeaderboard();
+    getIsSelf = (p) => p.id === String(USER_ID);
+    getAvatar = (p) => (getIsSelf(p) && tgUser?.photo_url) ? tgUser.photo_url : (p.photo || genAvatar(p.name));
+  }
+
   if (!players.length) {
     list.innerHTML = `<div class="leader-empty"><span class="big">🏔</span>Пока никого нет в топе.</div>`;
     return;
   }
+
   list.innerHTML = players.map((p, i) => {
-    const isSelf = p.id === String(USER_ID);
-    const av = (isSelf && tgUser?.photo_url) ? tgUser.photo_url : (p.photo || genAvatar(p.name));
+    const isSelf = getIsSelf(p);
+    const av = getAvatar(p);
     return `<div class="leader-row ${isSelf ? 'self' : ''}">
       <div class="rank">${String(i+1).padStart(2,'0')}</div>
       <img class="leader-av" src="${av}" alt="">
@@ -2613,7 +2692,6 @@ function renderAdminDashboard(sec) {
   const activeToday = players.filter(p => Date.now() - (p.lastSeen || 0) < 86400000).length;
   const drops = loadDropLog();
   const dropsToday = drops.filter(d => Date.now() - d.t < 86400000);
-  const totalDropsValue = dropsToday.reduce((s, d) => s + (d.dropValue || 0), 0);
   sec.innerHTML = `
     <div class="admin-stat-grid">
       <div class="admin-stat"><div class="as-val">${players.length}</div><div class="as-lbl">Игроков</div></div>
@@ -2632,7 +2710,7 @@ function renderAdminDashboard(sec) {
       <div class="admin-group-head">Инфо</div>
       <div class="admin-row"><div class="ar-label">Ваш Telegram ID</div><span style="font-family:var(--font-mono);font-size:11px;color:var(--gold)">${tgUser?.id || '—'}</span></div>
       <div class="admin-row"><div class="ar-label">JonoGram юз</div><span style="font-family:var(--font-mono);font-size:11px;color:var(--gold)">@${jonoUsername || '—'}</span></div>
-      <div class="admin-row"><div class="ar-label">Версия</div><span style="font-family:var(--font-mono);font-size:11px">${ADMIN_CONFIG.version}</span></div>
+      <div class="admin-row"><div class="ar-label">API</div><span style="font-family:var(--font-mono);font-size:11px">${API_URL}</span></div>
     </div>
   `;
 }
@@ -2670,17 +2748,11 @@ function renderAdminPlayers(sec) {
         <button class="admin-btn danger" onclick="adminDeletePlayer('${p.id}')">Del</button>
       </div>
     </div>`;
-  }).join('') : '<div class="admin-empty">Нет игроков</div>';
+  }).join('') : '<div class="admin-empty">Нет игроков (локальные)</div>';
   sec.innerHTML = `
     <div class="admin-group">
-      <div class="admin-group-head">Игроки (${players.length})</div>
+      <div class="admin-group-head">Локальные игроки (${players.length})</div>
       ${html}
-    </div>
-    <div class="admin-group">
-      <div class="admin-group-head">Глобально</div>
-      <div class="admin-row"><div class="ar-label">Выдать всем по 100 ★</div><button class="admin-btn success" onclick="adminGiveAll(100)">Выдать</button></div>
-      <div class="admin-row"><div class="ar-label">Забанить всех кроме себя</div><button class="admin-btn danger" onclick="adminBanAll()">Бан</button></div>
-      <div class="admin-row"><div class="ar-label">Разбанить всех</div><button class="admin-btn success" onclick="adminUnbanAll()">Unban</button></div>
     </div>
   `;
 }
@@ -2706,24 +2778,6 @@ window.adminDeletePlayer = function(id) {
   savePlayersTable(table);
   renderAdminPanel(); renderLeaderboard();
 };
-window.adminGiveAll = function(amt) {
-  const table = getPlayersTable();
-  Object.keys(table).forEach(id => table[id].balance = (parseFloat(table[id].balance) || 0) + amt);
-  savePlayersTable(table);
-  toast(`+${amt} ★ всем`);
-  renderAdminPanel(); renderLeaderboard();
-};
-window.adminBanAll = function() {
-  const table = getPlayersTable();
-  ADMIN_CONFIG.bannedPlayers = Object.keys(table).filter(id => id !== String(USER_ID));
-  saveAdminConfig(ADMIN_CONFIG);
-  renderAdminPanel();
-};
-window.adminUnbanAll = function() {
-  ADMIN_CONFIG.bannedPlayers = [];
-  saveAdminConfig(ADMIN_CONFIG);
-  renderAdminPanel();
-};
 
 function renderAdminCases(sec) {
   sec.innerHTML = CASES.map(c => `
@@ -2731,7 +2785,7 @@ function renderAdminCases(sec) {
       <div class="admin-group-head">${c.name} · ${c.id}</div>
       <div class="admin-row">
         <div class="admin-thumb">${c.image ? `<img src="${c.image}" alt="">` : c.icon}</div>
-        <div class="ar-label">Картинка кейса <small>Загрузите своё фото</small></div>
+        <div class="ar-label">Картинка кейса</div>
         <label class="admin-upload-label">Загрузить<input type="file" accept="image/*" onchange="adminUploadCaseImage('${c.id}', this)"></label>
       </div>
       ${c.image ? `<div class="admin-row"><div class="ar-label">Удалить фото</div><button class="admin-btn danger" onclick="adminRemoveCaseImage('${c.id}')">Удалить</button></div>` : ''}
@@ -2853,7 +2907,7 @@ function renderAdminGameImages(sec) {
       <div class="admin-group-head">${g.label}</div>
       <div class="admin-row">
         <div class="admin-thumb">${img ? `<img src="${img}" alt="">` : g.def}</div>
-        <div class="ar-label">Картинка игры <small>Показывается в списке и модалке</small></div>
+        <div class="ar-label">Картинка игры</div>
         <label class="admin-upload-label">Загрузить<input type="file" accept="image/*" onchange="adminUploadGameImage('${g.id}', this)"></label>
       </div>
       ${img ? `<div class="admin-row"><div class="ar-label">Удалить фото</div><button class="admin-btn danger" onclick="adminRemoveGameImage('${g.id}')">Удалить</button></div>` : ''}
@@ -2885,8 +2939,6 @@ window.adminRemoveGameImage = function(gameId) {
 
 function renderAdminDropLog(sec) {
   const log = loadDropLog().slice().reverse();
-  const totalValue = log.reduce((s, d) => s + (d.dropValue || 0), 0);
-  const today = log.filter(d => Date.now() - d.t < 86400000);
   const html = log.length ? log.map(d => {
     const date = new Date(d.t);
     const timeStr = `${String(date.getDate()).padStart(2,'0')}.${String(date.getMonth()+1).padStart(2,'0')} ${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`;
@@ -2899,12 +2951,6 @@ function renderAdminDropLog(sec) {
     </div>`;
   }).join('') : '<div class="admin-empty">Пока никто не открывал кейсы</div>';
   sec.innerHTML = `
-    <div class="admin-stat-grid">
-      <div class="admin-stat"><div class="as-val">${log.length}</div><div class="as-lbl">Всего выпадений</div></div>
-      <div class="admin-stat"><div class="as-val">${today.length}</div><div class="as-lbl">За 24ч</div></div>
-      <div class="admin-stat"><div class="as-val">${fmt(totalValue)}</div><div class="as-lbl">Выдано ★ всего</div></div>
-      <div class="admin-stat"><div class="as-val">${fmt(today.reduce((s,d)=>s+(d.dropValue||0),0))}</div><div class="as-lbl">Выдано ★ 24ч</div></div>
-    </div>
     <div class="admin-group">
       <div class="admin-group-head">История выпадений (${log.length})</div>
       <div class="admin-row"><div class="ar-label">Очистить лог</div><button class="admin-btn danger" onclick="adminClearDropLog()">Очистить</button></div>
@@ -2941,14 +2987,6 @@ function renderAdminGames(sec) {
       <div class="admin-group-head">Вкл/выкл</div>
       ${list.map(g => `<div class="admin-row"><div class="ar-label">${g.label}</div><input type="checkbox" ${ADMIN_CONFIG.gamesEnabled[g.id] !== false ? 'checked' : ''} onchange="adminToggleGame('${g.id}', this.checked)"></div>`).join('')}
     </div>
-    <div class="admin-group">
-      <div class="admin-group-head">Математика ракетки</div>
-      <div class="admin-row"><div class="ar-label">House Edge</div><span style="font-family:var(--font-mono);font-size:11px;color:var(--warm)">${(ROCKET_HOUSE_EDGE*100).toFixed(1)}%</span></div>
-      <div class="admin-row"><div class="ar-label">ALPHA</div><span style="font-family:var(--font-mono);font-size:11px;color:var(--warm)">${ROCKET_ALPHA}</span></div>
-      <div class="admin-row"><div class="ar-label">P(≥2x)</div><span style="font-family:var(--font-mono);font-size:11px">${((1-ROCKET_HOUSE_EDGE)/Math.pow(2,ROCKET_ALPHA)*100).toFixed(1)}%</span></div>
-      <div class="admin-row"><div class="ar-label">P(≥5x)</div><span style="font-family:var(--font-mono);font-size:11px">${((1-ROCKET_HOUSE_EDGE)/Math.pow(5,ROCKET_ALPHA)*100).toFixed(1)}%</span></div>
-      <div class="admin-row"><div class="ar-label">P(≥10x)</div><span style="font-family:var(--font-mono);font-size:11px">${((1-ROCKET_HOUSE_EDGE)/Math.pow(10,ROCKET_ALPHA)*100).toFixed(2)}%</span></div>
-    </div>
   `;
 }
 window.adminToggleGame = function(id, enabled) {
@@ -2961,7 +2999,7 @@ function renderAdminSystem(sec) {
   sec.innerHTML = `
     <div class="admin-group">
       <div class="admin-group-head">Профиль</div>
-      <div class="admin-row"><div class="ar-label">JonoGram юз <small>Можно поменять</small></div><input type="text" value="${jonoUsername || ''}" onchange="adminSetUsername(this.value)"></div>
+      <div class="admin-row"><div class="ar-label">JonoGram юз</div><input type="text" value="${jonoUsername || ''}" onchange="adminSetUsername(this.value)"></div>
       <div class="admin-row"><div class="ar-label">Сбросить логин</div><button class="admin-btn danger" onclick="adminResetLogin()">Сбросить</button></div>
     </div>
     <div class="admin-group">
@@ -2975,9 +3013,24 @@ function renderAdminSystem(sec) {
 window.adminSetUsername = function(v) {
   const clean = (v || '').replace(/^@/, '').replace(/\s+/g, '');
   if (!clean) { toast('Пусто'); return; }
+  const oldUserId = USER_ID;
   jonoUsername = clean;
   localStorage.setItem(JONO_USERNAME_KEY, clean);
+  USER_ID = computeUserId();
+  if (oldUserId && oldUserId !== USER_ID) {
+    try {
+      const oldRaw = localStorage.getItem(DB_KEY + '_' + oldUserId);
+      if (oldRaw && !localStorage.getItem(DB_KEY + '_' + USER_ID)) {
+        localStorage.setItem(DB_KEY + '_' + USER_ID, oldRaw);
+      }
+      localStorage.removeItem(DB_KEY + '_' + oldUserId);
+      const table = getPlayersTable();
+      if (table[oldUserId]) { delete table[oldUserId]; savePlayersTable(table); }
+    } catch (e) {}
+  }
   applyUsernameToUI();
+  loadDB();
+  updateBalanceUI();
   saveToPlayersTable();
   dedupePlayersTable();
   renderLeaderboard();
@@ -3051,6 +3104,14 @@ window.adminSet = function(key, value) {
 renderCases();
 renderLeaderboard();
 initAdminPanel();
+
+/* Автообновление топа каждые 30 сек */
+setInterval(() => {
+  if (document.getElementById('page-leaderboard').classList.contains('active')) {
+    renderLeaderboard();
+  }
+}, 30000);
+
 </script>
 </body>
-                     </html>
+        </html>
