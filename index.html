@@ -549,7 +549,7 @@ body { background: #040810; font-family: var(--font-display); color: var(--ink);
 /* ============================================================
    НАСТРОЙКИ СЕРВЕРА (Render)
    ============================================================ */
-const API_URL = 'https://site-o8v2.onrender.com'; // Твоя ссылка на сервер
+const API_URL = 'https://site-o8v2.onrender.com';
 
 /* ============================================================
    КОНСТАНТЫ
@@ -560,7 +560,7 @@ const PLAYERS_KEY = 'jonoStarsPlayers_v7';
 const ADMIN_CONFIG_KEY = 'jonoStarsAdminConfig_v3';
 const ADMIN_LOG_KEY = 'jonoStarsAdminLog_v3';
 const DROP_LOG_KEY = 'jonoStarsDropLog_v1';
-const INVENTORY_KEY = 'jonoStarsInventory_v1'; // Ключ для инвентаря
+const INVENTORY_KEY = 'jonoStarsInventory_v1';
 const ROCKET_HISTORY_KEY = 'jonoStarsRocketHistory_v3';
 const ADMIN_ID = 8263464763;
 const START_BONUS_DEFAULT = 20;
@@ -594,12 +594,10 @@ function saveInventory(inv) {
 function renderInventory() {
   const inv = getInventory();
   const list = document.getElementById('inventoryList');
-  
   if (!inv.length) {
     list.innerHTML = `<div class="leader-empty"><span class="big">🎒</span>Твой инвентарь пуст.<br>Открывай кейсы, чтобы получить предметы!</div>`;
     return;
   }
-
   list.innerHTML = inv.map((item, index) => {
     return `
       <div class="inv-item">
@@ -621,9 +619,8 @@ window.sellItem = function(index) {
   let inv = getInventory();
   const item = inv[index];
   if (!item) return;
-  
   balance += item.value;
-  updateBalanceUI(); saveDB();
+  updateBalanceUI(); saveDB(); pushBalanceToServer();
   inv.splice(index, 1);
   saveInventory(inv);
   renderInventory();
@@ -634,22 +631,18 @@ window.withdrawItem = function(index) {
   let inv = getInventory();
   const item = inv[index];
   if (!item) return;
-
   const payload = {
     jono_user: getDisplayName(), 
     tg_user: tgUser?.username ? '@' + tgUser.username : 'Нет ТГ',
     case_name: item.caseName,
     drop_name: item.name
   };
-  
   fetch(API_URL + '/api/notify_drop', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
   }).catch(err => console.error("Ошибка вывода:", err));
-
   toast(`Заявка на вывод "${item.name} ★" отправлена!`);
-  
   inv.splice(index, 1);
   saveInventory(inv);
   renderInventory();
@@ -709,6 +702,7 @@ function tryLogin() {
   saveToPlayersTable();
   renderLeaderboard();
   apiRegister();
+  fetchBalanceFromServer();
   toast(`Добро пожаловать, @${clean}! 🎄`);
 }
 if (jonoUsername) { hideLogin(); applyUsernameToUI(); }
@@ -784,7 +778,6 @@ function saveDB() {
       balance: balance.toFixed(2), refCount, refEarned: refEarned.toFixed(2), lastBonus, lastUpdate: Date.now()
     }));
     saveToPlayersTable();
-    pushBalanceToServer();
   } catch (e) {}
 }
 function migratePlayer(oldId, newId) {
@@ -810,6 +803,7 @@ function saveToPlayersTable() {
   const prev = table[uid] || {};
   table[uid] = {
     id: uid, name: getDisplayName(),
+    nickname: jonoUsername || null,
     photo: tgUser?.photo_url || prev.photo || '',
     balance: parseFloat(balance.toFixed(2)),
     lastSeen: Date.now(), firstSeen: prev.firstSeen || Date.now()
@@ -857,6 +851,7 @@ async function apiRegister() {
       body: JSON.stringify({
         tg_id: TG_ID ? Number(TG_ID) : null,
         jono_username: jonoUsername || null,
+        nickname: jonoUsername || null,
         username: tgUser?.username || '',
         first_name: tgUser?.first_name || '',
         photo_url: tgUser?.photo_url || ''
@@ -882,11 +877,28 @@ function pushBalanceToServer() {
   fetch(API_URL + '/api/set_balance', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({ 
-      key: USER_ID, 
-      balance: balance 
-    })
+    body: JSON.stringify({ key: USER_ID, balance: balance })
   }).catch(() => {});
+}
+
+async function fetchBalanceFromServer() {
+  if (!TG_ID && !jonoUsername) return;
+  try {
+    const r = await fetch(API_URL + '/api/balance?key=' + encodeURIComponent(USER_ID));
+    if (!r.ok) return;
+    const data = await r.json();
+    const serverBal = Number(data.balance) || 0;
+    if (Math.abs(serverBal - balance) > 0.001) {
+      balance = serverBal;
+      updateBalanceUI();
+      try {
+        localStorage.setItem(DB_KEY + '_' + USER_ID, JSON.stringify({
+          balance: balance.toFixed(2), refCount, refEarned: refEarned.toFixed(2), lastBonus, lastUpdate: Date.now()
+        }));
+        saveToPlayersTable();
+      } catch (e) {}
+    }
+  } catch(e) { console.warn('[api] balance failed', e); }
 }
 
 /* ============================================================
@@ -900,6 +912,13 @@ if (TG_ID || jonoUsername) {
   saveToPlayersTable();
   apiRegister();
 }
+
+fetchBalanceFromServer();
+window.addEventListener('focus', fetchBalanceFromServer);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) fetchBalanceFromServer();
+});
+setInterval(fetchBalanceFromServer, 15000);
 
 if (IS_ADMIN) document.getElementById('adminEntryBtn').style.display = 'block';
 
@@ -926,7 +945,7 @@ function updateBonusUI() {
 document.getElementById('bonusBtn').addEventListener('click', () => {
   if (Date.now() - lastBonus < 86400000) return;
   balance += ADMIN_CONFIG.dailyBonus; lastBonus = Date.now();
-  updateBalanceUI(); saveDB();
+  updateBalanceUI(); saveDB(); pushBalanceToServer();
   toast(`🎄 +${ADMIN_CONFIG.dailyBonus} ★`);
   bonusCard.classList.add('claimed'); renderLeaderboard();
 });
@@ -1217,7 +1236,7 @@ function playRocket(stake) {
     if (!rocketState || rocketState.crashed || rocketState.cashedOut) return;
     rocketState.cashedOut = true; clearInterval(rocketState.timer); cashoutBtn.classList.remove('show');
     const winAmt = rocketState.stake * rocketState.mult;
-    balance += winAmt; updateBalanceUI(); saveDB();
+    balance += winAmt; updateBalanceUI(); saveDB(); pushBalanceToServer();
     gmResult.textContent = `Забрано на ${rocketState.mult.toFixed(2)}x · +${fmt(winAmt)} ★`;
     gmResult.className = 'gm-result win';
     toast(`🚀 ${rocketState.mult.toFixed(2)}x · +${fmt(winAmt)} ★`);
@@ -1324,6 +1343,7 @@ function onMineClick(cell) {
     gameInProgress = false; gmPlay.disabled = false;
     gmResult.textContent = `Попал на мину · −${fmt(minesState.stake)} ★`;
     gmResult.className = 'gm-result lose';
+    pushBalanceToServer();
     renderLeaderboard(); return;
   }
   cell.classList.add('safe'); cell.innerHTML = '<span class="mine-emoji">💎</span>';
@@ -1341,7 +1361,7 @@ function doMinesCashout() {
   if (!minesState || !minesState.active) return;
   const mult = calcMinesMultiplier(minesState.opened, minesState.total, minesState.mineCount);
   const winAmt = minesState.stake * mult;
-  balance += winAmt; updateBalanceUI(); saveDB();
+  balance += winAmt; updateBalanceUI(); saveDB(); pushBalanceToServer();
   minesState.active = false; gameInProgress = false; gmPlay.disabled = false;
   gmResult.textContent = `Забрано ${mult.toFixed(2)}x · +${fmt(winAmt)} ★`;
   gmResult.className = 'gm-result win';
@@ -1370,7 +1390,7 @@ function playModalGame() {
   if (isNaN(stake) || stake <= 0) { toast('Некорректная ставка'); return; }
   if (stake < ADMIN_CONFIG.minBet) { toast(`Мин. ставка: ${ADMIN_CONFIG.minBet}`); return; }
   if (stake > balance) { toast('Недостаточно ★'); return; }
-  balance -= stake; updateBalanceUI(); saveDB();
+  balance -= stake; updateBalanceUI(); saveDB(); pushBalanceToServer();
   gameInProgress = true; gmPlay.disabled = true;
   gmResult.className = 'gm-result'; gmResult.textContent = 'Играем...';
   if (activeGame === 'dice') playDice(stake);
@@ -1393,8 +1413,15 @@ function playDice(stake) {
   dice.style.transition = 'transform 1.8s cubic-bezier(0.25,0.1,0.25,1)';
   dice.style.transform = `rotateX(${rx + extraX}deg) rotateY(${ry + extraY}deg)`;
   setTimeout(() => {
-    if (win) { balance += winAmt; updateBalanceUI(); saveDB(); gmResult.textContent = `Выпало ${roll}! +${fmt(winAmt)} ★`; gmResult.className = 'gm-result win'; toast(`🎉 Кубик: ${roll} · +${fmt(winAmt)} ★`); }
-    else { gmResult.textContent = `Выпало ${roll} · −${fmt(stake)} ★`; gmResult.className = 'gm-result lose'; }
+    if (win) {
+      balance += winAmt; updateBalanceUI(); saveDB(); pushBalanceToServer();
+      gmResult.textContent = `Выпало ${roll}! +${fmt(winAmt)} ★`;
+      gmResult.className = 'gm-result win';
+      toast(`🎉 Кубик: ${roll} · +${fmt(winAmt)} ★`);
+    } else {
+      gmResult.textContent = `Выпало ${roll} · −${fmt(stake)} ★`;
+      gmResult.className = 'gm-result lose';
+    }
     gameInProgress = false; gmPlay.disabled = false; renderLeaderboard();
   }, 2000);
 }
@@ -1406,8 +1433,15 @@ function playCoinflip(stake) {
   coin.style.transition = 'transform 1.8s cubic-bezier(0.3,0.1,0.4,1)';
   coin.style.transform = `rotateY(${targetDeg}deg)`;
   setTimeout(() => {
-    if (win) { balance += winAmt; updateBalanceUI(); saveDB(); gmResult.textContent = `Орёл! +${fmt(winAmt)} ★`; gmResult.className = 'gm-result win'; toast(`🪙 Орёл · +${fmt(winAmt)} ★`); }
-    else { gmResult.textContent = `Решка · −${fmt(stake)} ★`; gmResult.className = 'gm-result lose'; }
+    if (win) {
+      balance += winAmt; updateBalanceUI(); saveDB(); pushBalanceToServer();
+      gmResult.textContent = `Орёл! +${fmt(winAmt)} ★`;
+      gmResult.className = 'gm-result win';
+      toast(`🪙 Орёл · +${fmt(winAmt)} ★`);
+    } else {
+      gmResult.textContent = `Решка · −${fmt(stake)} ★`;
+      gmResult.className = 'gm-result lose';
+    }
     gameInProgress = false; gmPlay.disabled = false; renderLeaderboard();
   }, 2000);
 }
@@ -1426,9 +1460,18 @@ function playRoulette(stake) {
   ball.style.transition = 'transform 4.5s cubic-bezier(0.15,0.6,0.2,1)';
   ball.style.transform = `rotate(${-targetAngle * 1.2}deg) translateY(-100px)`;
   setTimeout(() => {
-    if (isGreen) { gmResult.textContent = `Зеро! −${fmt(stake)} ★`; gmResult.className = 'gm-result lose'; }
-    else if (win) { balance += winAmt; updateBalanceUI(); saveDB(); gmResult.textContent = `${num} красное! +${fmt(winAmt)} ★`; gmResult.className = 'gm-result win'; toast(`🎡 ${num} · +${fmt(winAmt)} ★`); }
-    else { gmResult.textContent = `${num} чёрное · −${fmt(stake)} ★`; gmResult.className = 'gm-result lose'; }
+    if (isGreen) {
+      gmResult.textContent = `Зеро! −${fmt(stake)} ★`;
+      gmResult.className = 'gm-result lose';
+    } else if (win) {
+      balance += winAmt; updateBalanceUI(); saveDB(); pushBalanceToServer();
+      gmResult.textContent = `${num} красное! +${fmt(winAmt)} ★`;
+      gmResult.className = 'gm-result win';
+      toast(`🎡 ${num} · +${fmt(winAmt)} ★`);
+    } else {
+      gmResult.textContent = `${num} чёрное · −${fmt(stake)} ★`;
+      gmResult.className = 'gm-result lose';
+    }
     gameInProgress = false; gmPlay.disabled = false; renderLeaderboard();
   }, 4700);
 }
@@ -1450,14 +1493,21 @@ function playSlots(stake) {
   });
   setTimeout(() => {
     cells.forEach((cell, i) => cell.textContent = result[i]);
-    if (win) { balance += winAmt; updateBalanceUI(); saveDB(); gmResult.textContent = `${result.join(' ')} · +${fmt(winAmt)} ★`; gmResult.className = 'gm-result win'; toast(`🍒 +${fmt(winAmt)} ★`); }
-    else { gmResult.textContent = `${result.join(' ')} · −${fmt(stake)} ★`; gmResult.className = 'gm-result lose'; }
+    if (win) {
+      balance += winAmt; updateBalanceUI(); saveDB(); pushBalanceToServer();
+      gmResult.textContent = `${result.join(' ')} · +${fmt(winAmt)} ★`;
+      gmResult.className = 'gm-result win';
+      toast(`🍒 +${fmt(winAmt)} ★`);
+    } else {
+      gmResult.textContent = `${result.join(' ')} · −${fmt(stake)} ★`;
+      gmResult.className = 'gm-result lose';
+    }
     gameInProgress = false; gmPlay.disabled = false; renderLeaderboard();
   }, 1800);
 }
 
 /* ============================================================
-   КЕЙСЫ (ОБНОВЛЕНО ДЛЯ ИНВЕНТАРЯ)
+   КЕЙСЫ
    ============================================================ */
 const CASES = [
   { id: 'starter', name: 'Стартовый', price: 10, icon: '🎄', tier: 'common', desc: 'Стартовый дроп',
@@ -1575,7 +1625,7 @@ function openCase(id) {
   if (ADMIN_CONFIG.maintenance) { toast(ADMIN_CONFIG.maintenanceMsg); return; }
   const c = CASES.find(x => x.id === id); if (!c) return;
   if (balance < c.price) { toast('Недостаточно ★'); return; }
-  balance -= c.price; updateBalanceUI(); saveDB();
+  balance -= c.price; updateBalanceUI(); saveDB(); pushBalanceToServer();
   opening = true; currentCaseId = id;
   const overlay = document.getElementById('caseOverlay');
   document.getElementById('modalTitle').textContent = c.name;
@@ -1607,8 +1657,6 @@ function openCase(id) {
   setTimeout(() => {
     const winnerCell = track.querySelector(`[data-idx="${WIN_INDEX}"]`);
     if (winnerCell) winnerCell.classList.add('winner');
-    
-    // ДОБАВЛЯЕМ В ИНВЕНТАРЬ, А НЕ НА БАЛАНС
     const inventory = getInventory();
     inventory.push({
       name: winItem.n,
@@ -1618,13 +1666,11 @@ function openCase(id) {
       date: Date.now()
     });
     saveInventory(inventory);
-
     result.innerHTML = `ПОЛУЧЕНО <span class="drop-name">${winItem.i} ${winItem.n} ★</span><br><small style="color:var(--ink-dim)">Отправлено в инвентарь</small>`;
     result.className = 'cs2-result win';
     document.getElementById('closeCaseBtn').disabled = false;
     document.getElementById('openAgainBtn').disabled = false;
     opening = false;
-    
     logDropEvent({ t: Date.now(), user: getDisplayName(), uid: String(USER_ID), caseId: c.id, caseName: c.name, casePrice: c.price, dropName: winItem.n, dropValue: winItem.v, dropRarity: winItem.r });
     renderLeaderboard(); 
     toast(`🎉 ${winItem.n} ★ в инвентаре!`);
@@ -1738,8 +1784,8 @@ function renderAdminDashboard(sec) {
       <div class="admin-row"><div class="ar-label">API</div><span style="font-family:var(--font-mono);font-size:11px">${API_URL || 'тот же домен'}</span></div>
     </div>`;
 }
-window.adminGiveSelf = function(amt) { balance += amt; updateBalanceUI(); saveDB(); toast(`+${amt} ★`); renderAdminPanel(); renderLeaderboard(); };
-window.adminResetSelf = function() { if (!confirm('Сбросить?')) return; balance = 0; updateBalanceUI(); saveDB(); renderAdminPanel(); renderLeaderboard(); };
+window.adminGiveSelf = function(amt) { balance += amt; updateBalanceUI(); saveDB(); pushBalanceToServer(); toast(`+${amt} ★`); renderAdminPanel(); renderLeaderboard(); };
+window.adminResetSelf = function() { if (!confirm('Сбросить?')) return; balance = 0; updateBalanceUI(); saveDB(); pushBalanceToServer(); renderAdminPanel(); renderLeaderboard(); };
 window.adminUnbanSelf = function() { 
   ADMIN_CONFIG.bannedPlayers = ADMIN_CONFIG.bannedPlayers.filter(id => id !== String(USER_ID)); 
   saveAdminConfig(ADMIN_CONFIG); 
@@ -1769,16 +1815,14 @@ function renderAdminGive(sec) {
     </div>
     <div class="admin-group">
       <div class="admin-group-head">Внимание</div>
-      <div class="admin-row"><div class="ar-label" style="font-size:11px;">Это действие отправит уведомление в Telegram всем пользователям, у которых есть TG ID. Баланс на сервере обновится, но на сайте нужно будет обновить страницу.</div></div>
+      <div class="admin-row"><div class="ar-label" style="font-size:11px;">Это действие отправит уведомление в Telegram всем пользователям. Баланс на сервере обновится, в приложении подтянется автоматически.</div></div>
     </div>`;
 }
 
 window.adminGiveAll = async function() {
     const amount = parseFloat(document.getElementById('giveAmountInput').value);
     if (isNaN(amount) || amount <= 0) { toast('Введи корректное число'); return; }
-    
     if (!confirm(`Ты уверен, что хочешь выдать всем по ${amount} ★?`)) return;
-
     toast('Отправляем запрос...');
     try {
         const res = await fetch(API_URL + '/api/give_all', {
@@ -1789,12 +1833,7 @@ window.adminGiveAll = async function() {
         const data = await res.json();
         if (data.ok) {
             toast(`Успешно выдано ${data.count} игрокам!`);
-            const r2 = await fetch(API_URL + '/api/balance?key=' + USER_ID);
-            const d2 = await r2.json();
-            if (d2.balance) {
-                balance = parseFloat(d2.balance);
-                updateBalanceUI(); saveDB();
-            }
+            await fetchBalanceFromServer();
             renderLeaderboard();
         } else {
             toast('Ошибка: ' + (data.error || 'Сервер не ответил'));
