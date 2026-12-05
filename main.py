@@ -1,6 +1,7 @@
 import asyncio
 import os
 import time
+import json
 import aiosqlite
 from aiohttp import web
 from aiogram import Bot, Dispatcher, types
@@ -8,12 +9,11 @@ from aiogram.filters import Command
 from aiogram.types import WebAppInfo, InlineKeyboardMarkup, InlineKeyboardButton
 
 # ==================== НАСТРОЙКИ ====================
-BOT_TOKEN = "9015934248:AAHSyfiSE5FiEOif8RdX3Ndf64Yi5pci4h8" # СМЕНИ ТОКЕН!
+BOT_TOKEN = "9015934248:AAHSyfiSE5FiEOif8RdX3Ndf64Yi5pci4h8"
 WEBAPP_URL = "https://coinbob123321-code.github.io/Site/"
 ADMIN_TG_ID = 8263464763
 START_BONUS = 20
 
-# База данных на Render (Диск должен быть подключен в /data)
 DB_PATH = os.environ.get("DB_PATH", "/data/jonostars.db")
 try:
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
@@ -42,7 +42,14 @@ async def init_db():
                 last_seen   INTEGER
             )
         """)
-        # Миграция для старых баз
+        # Таблица для хранения настроек админки (кейсы, цены, картинки)
+        await db.execute("""
+            CREATE TABLE IF NOT EXISTS settings (
+                key   TEXT PRIMARY KEY,
+                value TEXT
+            )
+        """)
+        
         async with db.execute("PRAGMA table_info(players)") as cur:
             cols = [r[1] for r in await cur.fetchall()]
         if "nickname" not in cols:
@@ -130,19 +137,12 @@ async def api_leaderboard(request):
     players = []
     for r in rows:
         key, tg_id, uname, fname, nick, photo, bal = r
-        # Приоритет: ник из приложения -> @username -> first_name
-        if nick:
-            name = nick
-        elif uname:
-            name = "@" + uname
-        else:
-            name = fname or "Пилот"
+        if nick: name = nick
+        elif uname: name = "@" + uname
+        else: name = fname or "Пилот"
         players.append({
-            "key": key,
-            "tg_id": tg_id,
-            "name": name,
-            "photo": photo or "",
-            "balance": round(bal or 0, 2),
+            "key": key, "tg_id": tg_id, "name": name,
+            "photo": photo or "", "balance": round(bal or 0, 2),
         })
     return web.json_response({"players": players})
 
@@ -169,14 +169,11 @@ async def api_give_all(request):
         amount = float(data.get("amount", 0))
         if amount <= 0:
             return web.json_response({"ok": False, "error": "Неверное количество"}, status=400)
-
         async with aiosqlite.connect(DB_PATH) as db:
-            # Начисляем ВСЕМ по key
             await db.execute("UPDATE players SET balance = balance + ?", (amount,))
             await db.commit()
             async with db.execute("SELECT tg_id FROM players WHERE tg_id IS NOT NULL") as cur:
                 users = await cur.fetchall()
-
         success = 0
         for (tg_id,) in users:
             try:
@@ -198,7 +195,29 @@ async def api_notify_drop(request):
     except Exception as e:
         return web.json_response({"ok": False, "error": str(e)}, status=500)
 
-# Заглушка для корня API (если кто-то зайдет напрямую на Render)
+# --- НОВЫЕ API ДЛЯ НАСТРОЕК ---
+async def api_get_settings(request):
+    async with aiosqlite.connect(DB_PATH) as db:
+        async with db.execute("SELECT value FROM settings WHERE key='admin_config'") as cur:
+            row = await cur.fetchone()
+    if row:
+        return web.json_response({"ok": True, "config": json.loads(row[0])})
+    return web.json_response({"ok": True, "config": {}})
+
+async def api_save_settings(request):
+    try:
+        data = await request.json()
+        config_json = json.dumps(data.get("config", {}))
+        async with aiosqlite.connect(DB_PATH) as db:
+            await db.execute(
+                "INSERT OR REPLACE INTO settings (key, value) VALUES ('admin_config', ?)",
+                (config_json,)
+            )
+            await db.commit()
+        return web.json_response({"ok": True})
+    except Exception as e:
+        return web.json_response({"ok": False, "error": str(e)}, status=400)
+
 async def index(request):
     return web.Response(text="JonoStars API is running. Open Telegram Bot.", content_type='text/plain')
 
@@ -223,12 +242,13 @@ async def main():
     app.router.add_post("/api/set_balance", api_set_balance)
     app.router.add_post("/api/give_all", api_give_all)
     app.router.add_post("/api/notify_drop", api_notify_drop)
+    app.router.add_get("/api/get_settings", api_get_settings)
+    app.router.add_post("/api/save_settings", api_save_settings)
 
     runner = web.AppRunner(app)
     await runner.setup()
     site = web.TCPSite(runner, API_HOST, API_PORT)
     await site.start()
-
     print(f"✅ API на :{API_PORT}")
     await dp.start_polling(bot)
 
