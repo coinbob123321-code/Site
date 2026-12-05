@@ -23,10 +23,13 @@
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; overflow: hidden; }
 body { background: #040810; font-family: var(--font-display); color: var(--ink); display: flex; justify-content: center; align-items: center; user-select: none; }
+
+/* ФОН (Космос) */
 #space-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: radial-gradient(ellipse 130% 80% at 50% -10%, rgba(60,100,180,0.22), transparent 60%), radial-gradient(ellipse 90% 60% at 100% 100%, rgba(255,140,80,0.06), transparent 60%), #040810; }
 #space-bg canvas { display: block; width: 100%; height: 100%; }
 .frost-overlay { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
 .grid-overlay { position: fixed; inset: 0; z-index: 1; pointer-events: none; background-image: linear-gradient(rgba(184,208,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(184,208,255,0.02) 1px, transparent 1px); background-size: 44px 44px; mask-image: radial-gradient(ellipse 90% 70% at 50% 40%, #000 30%, transparent 80%); -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 40%, #000 30%, transparent 80%); }
+
 .app { position: relative; z-index: 10; width: 100%; max-width: 430px; height: 100vh; max-height: 900px; display: flex; flex-direction: column; background: rgba(8,12,24,0.85); backdrop-filter: blur(24px) saturate(130%); -webkit-backdrop-filter: blur(24px) saturate(130%); border: 1px solid var(--line); overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,0.5), 0 0 100px rgba(80,100,180,0.1), 0 50px 120px rgba(0,0,0,0.9); }
 @media (min-width: 500px) { .app { border-radius: 4px; height: 92vh; } }
 .header { display: flex; align-items: center; justify-content: space-between; padding: 22px 20px 14px; flex-shrink: 0; border-bottom: 1px solid var(--line); }
@@ -48,8 +51,10 @@ body { background: #040810; font-family: var(--font-display); color: var(--ink);
 .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .section-head h2 { font-size: 22px; font-weight: 700; color: var(--ink); }
 .section-head .code { font-family: var(--font-mono); font-size: 9px; letter-spacing: 1.5px; color: var(--ink-faint); text-transform: uppercase; }
+
+/* ИНВЕНТАРЬ (Квадратные иконки) */
 .inv-item { background: var(--surface-2); border: 1px solid var(--line); padding: 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; clip-path: var(--cut-sm); }
-.inv-icon { font-size: 28px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: var(--surface-3); clip-path: var(--cut-sm); }
+.inv-icon { font-size: 28px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: var(--surface-3); border-radius: 8px; border: 1px solid var(--line); }
 .inv-info { flex: 1; }
 .inv-name { font-size: 14px; font-weight: 700; color: var(--gold); }
 .inv-case { font-family: var(--font-mono); font-size: 9px; color: var(--ink-faint); margin-top: 2px; }
@@ -57,6 +62,8 @@ body { background: #040810; font-family: var(--font-display); color: var(--ink);
 .inv-btn { border: none; font-family: var(--font-mono); font-size: 9px; font-weight: 700; padding: 6px 10px; cursor: pointer; clip-path: var(--cut-sm); text-transform: uppercase; }
 .inv-btn.sell { background: var(--warm); color: var(--surface); }
 .inv-btn.withdraw { background: var(--green); color: var(--surface); }
+
+/* ОСТАЛЬНОЕ */
 .leader-list { display: flex; flex-direction: column; gap: 1px; }
 .leader-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--surface-2); border-left: 2px solid transparent; }
 .leader-row.self { border-left-color: var(--gold); background: linear-gradient(90deg, rgba(232,197,106,0.06), var(--surface-2)); }
@@ -382,7 +389,10 @@ body { background: #040810; font-family: var(--font-display); color: var(--ink);
 </head>
 <body>
 
-<div id="space-bg"><canvas id="stars-canvas"></canvas></div>
+<!-- Добавлен фон с космосом внутрь приложения -->
+<div id="space-bg" style="position: absolute; z-index: 0; opacity: 0.6; pointer-events: none;">
+  <canvas id="inner-canvas"></canvas>
+</div>
 <div class="frost-overlay"></div>
 <div class="grid-overlay"></div>
 
@@ -545,13 +555,9 @@ body { background: #040810; font-family: var(--font-display); color: var(--ink);
 
 <script>
 /* ============================================================
-   НАСТРОЙКИ СЕРВЕРА (Render)
+   НАСТРОЙКИ СЕРВЕРА
    ============================================================ */
 const API_URL = 'https://site-o8v2.onrender.com';
-
-/* ============================================================
-   КОНСТАНТЫ
-   ============================================================ */
 const BOT_USERNAME = 'your_bot';
 const DB_KEY = 'jonoStarsDB_v13';
 const PLAYERS_KEY = 'jonoStarsPlayers_v7';
@@ -568,9 +574,6 @@ const ROCKET_HOUSE_EDGE = 0.07;
 const ROCKET_ALPHA = 1.8;
 const MINES_HOUSE_EDGE = 0.03;
 
-/* ============================================================
-   TELEGRAM
-   ============================================================ */
 const tg = window.Telegram?.WebApp;
 let tgUser = null;
 if (tg) {
@@ -580,15 +583,9 @@ if (tg) {
   if (tg.initDataUnsafe?.user) tgUser = tg.initDataUnsafe.user;
 }
 
-/* ============================================================
-   ИНВЕНТАРЬ
-   ============================================================ */
-function getInventory() {
-  try { return JSON.parse(localStorage.getItem(INVENTORY_KEY + '_' + USER_ID) || '[]'); } catch (e) { return []; }
-}
-function saveInventory(inv) {
-  try { localStorage.setItem(INVENTORY_KEY + '_' + USER_ID, JSON.stringify(inv)); } catch (e) {}
-}
+/* ИНВЕНТАРЬ (Квадратные) */
+function getInventory() { try { return JSON.parse(localStorage.getItem(INVENTORY_KEY + '_' + USER_ID) || '[]'); } catch (e) { return []; } }
+function saveInventory(inv) { try { localStorage.setItem(INVENTORY_KEY + '_' + USER_ID, JSON.stringify(inv)); } catch (e) {} }
 function renderInventory() {
   const inv = getInventory();
   const list = document.getElementById('inventoryList');
@@ -646,9 +643,7 @@ window.withdrawItem = function(index) {
   renderInventory();
 }
 
-/* ============================================================
-   ЛОГИН
-   ============================================================ */
+/* ЛОГИН */
 let jonoUsername = localStorage.getItem(JONO_USERNAME_KEY) || '';
 const loginOverlay = document.getElementById('loginOverlay');
 const loginInput = document.getElementById('loginInput');
@@ -670,11 +665,7 @@ function applyUsernameToUI() {
 }
 function defaultAvatar() {
   const ph = 'data:image/svg+xml,' + encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-      <rect width="100" height="100" fill="#151b30"/>
-      <circle cx="50" cy="38" r="18" fill="#464c6e"/>
-      <ellipse cx="50" cy="88" rx="30" ry="22" fill="#464c6e"/>
-    </svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#151b30"/><circle cx="50" cy="38" r="18" fill="#464c6e"/><ellipse cx="50" cy="88" rx="30" ry="22" fill="#464c6e"/></svg>`
   );
   document.getElementById('headerAvatar').src = ph;
   document.getElementById('profileAvatar').src = ph;
@@ -709,9 +700,7 @@ setTimeout(() => { if (!document.getElementById('headerAvatar').src) defaultAvat
 
 const IS_ADMIN = tgUser && Number(tgUser.id) === ADMIN_ID;
 
-/* ============================================================
-   АДМИН-КОНФИГ
-   ============================================================ */
+/* АДМИН-КОНФИГ */
 function loadAdminConfig() {
   let cfg = {};
   try { cfg = JSON.parse(localStorage.getItem(ADMIN_CONFIG_KEY) || '{}'); } catch (e) { cfg = {}; }
@@ -731,20 +720,36 @@ function loadAdminConfig() {
   cfg.version = cfg.version ?? '1.0.0';
   return cfg;
 }
-function saveAdminConfig(cfg) { try { localStorage.setItem(ADMIN_CONFIG_KEY, JSON.stringify(cfg)); } catch (e) {} }
+function saveAdminConfig(cfg) {
+  try { localStorage.setItem(ADMIN_CONFIG_KEY, JSON.stringify(cfg)); } catch (e) {}
+  fetch(API_URL + '/api/save_settings', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ config: cfg })
+  }).catch(err => console.warn('Ошибка сохранения настроек на сервере', err));
+}
+async function syncConfigWithServer() {
+  try {
+    const r = await fetch(API_URL + '/api/get_settings');
+    const data = await r.json();
+    if (data.ok && data.config && Object.keys(data.config).length > 0) {
+      ADMIN_CONFIG = { ...ADMIN_CONFIG, ...data.config };
+      try { localStorage.setItem(ADMIN_CONFIG_KEY, JSON.stringify(ADMIN_CONFIG)); } catch(e) {}
+      applyGameImages();
+      renderCases();
+    }
+  } catch (e) { console.warn('Не удалось загрузить настройки с сервера', e); }
+}
 let ADMIN_CONFIG = loadAdminConfig();
 
 function loadAdminLog() { try { return JSON.parse(localStorage.getItem(ADMIN_LOG_KEY) || '[]'); } catch (e) { return []; } }
 function saveAdminLog(log) { try { localStorage.setItem(ADMIN_LOG_KEY, JSON.stringify(log.slice(-200))); } catch (e) {} }
 function logAdminAction(action) { if (!IS_ADMIN) return; const log = loadAdminLog(); log.push({ t: Date.now(), a: action }); saveAdminLog(log); }
-
 function loadDropLog() { try { return JSON.parse(localStorage.getItem(DROP_LOG_KEY) || '[]'); } catch (e) { return []; } }
 function saveDropLog(log) { try { localStorage.setItem(DROP_LOG_KEY, JSON.stringify(log.slice(-300))); } catch (e) {} }
 function logDropEvent(entry) { const log = loadDropLog(); log.push(entry); saveDropLog(log); }
 
-/* ============================================================
-   БАЗА
-   ============================================================ */
+/* БАЗА */
 const TG_ID = tgUser?.id ? String(tgUser.id) : null;
 const GUEST_KEY = 'jonoStarsGuestId';
 let guestId = localStorage.getItem(GUEST_KEY);
@@ -837,9 +842,7 @@ function applyGameImages() {
   });
 }
 
-/* ============================================================
-   СЕРВЕР: регистрация / баланс / топ
-   ============================================================ */
+/* СЕРВЕР */
 async function apiRegister() {
   if (!TG_ID && !jonoUsername) return;
   try {
@@ -857,19 +860,6 @@ async function apiRegister() {
     });
   } catch(e) { console.warn('[api] register failed', e); }
 }
-
-async function fetchLeaderboard() {
-  try {
-    const r = await fetch(API_URL + '/api/leaderboard');
-    if (!r.ok) throw new Error('bad status ' + r.status);
-    const data = await r.json();
-    return data.players || [];
-  } catch(e) {
-    console.warn('[api] leaderboard failed', e);
-    return null;
-  }
-}
-
 function pushBalanceToServer() {
   if (!TG_ID && !jonoUsername) return;
   fetch(API_URL + '/api/set_balance', {
@@ -878,7 +868,6 @@ function pushBalanceToServer() {
     body: JSON.stringify({ key: USER_ID, balance: balance })
   }).catch(() => {});
 }
-
 async function fetchBalanceFromServer() {
   if (!TG_ID && !jonoUsername) return;
   try {
@@ -899,30 +888,25 @@ async function fetchBalanceFromServer() {
   } catch(e) { console.warn('[api] balance failed', e); }
 }
 
-/* ============================================================
-   СТАРТ
-   ============================================================ */
+/* СТАРТ */
 loadDB();
 updateBalanceUI();
 updateRefUI();
 applyGameImages();
+syncConfigWithServer();
+
 if (TG_ID || jonoUsername) {
   saveToPlayersTable();
   apiRegister();
 }
-
 fetchBalanceFromServer();
 window.addEventListener('focus', fetchBalanceFromServer);
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) fetchBalanceFromServer();
-});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchBalanceFromServer(); });
 setInterval(fetchBalanceFromServer, 15000);
 
 if (IS_ADMIN) document.getElementById('adminEntryBtn').style.display = 'block';
 
-/* ============================================================
-   БОНУС
-   ============================================================ */
+/* БОНУС */
 const bonusCard = document.getElementById('bonusCard');
 function updateBonusUI() {
   const remain = (lastBonus + 86400000) - Date.now();
@@ -949,14 +933,12 @@ document.getElementById('bonusBtn').addEventListener('click', () => {
 });
 setInterval(updateBonusUI, 1000); updateBonusUI();
 
-/* ============================================================
-   ФОН
-   ============================================================ */
-const cv = document.getElementById('stars-canvas');
+/* ФОН (Космос) */
+const cv = document.getElementById('inner-canvas');
 const cx = cv.getContext('2d');
 let stars = [], snowflakes = [];
 function sizeCanvas() {
-  cv.width = window.innerWidth; cv.height = window.innerHeight;
+  cv.width = cv.clientWidth; cv.height = cv.clientHeight;
   stars = []; snowflakes = [];
   const n = Math.floor((cv.width * cv.height) / 5500);
   for (let i = 0; i < n; i++) stars.push({ x: Math.random()*cv.width, y: Math.random()*cv.height, r: Math.random()*1.1+0.2, vy: Math.random()*0.06+0.01, b: Math.random()*0.5+0.15, tp: Math.random()*Math.PI*2, ts: Math.random()*0.02+0.004 });
@@ -989,9 +971,7 @@ function drawSpace() {
 window.addEventListener('resize', sizeCanvas);
 sizeCanvas(); drawSpace();
 
-/* ============================================================
-   НАВИГАЦИЯ
-   ============================================================ */
+/* НАВИГАЦИЯ */
 const dockBtns = document.querySelectorAll('.dock-btn');
 const pages = {
   leaderboard: document.getElementById('page-leaderboard'),
@@ -1014,17 +994,12 @@ dockBtns.forEach(btn => {
   });
 });
 
-/* ============================================================
-   ЛИДЕРБОРД
-   ============================================================ */
+/* ЛИДЕРБОРД */
 function genAvatar(name) {
   const colors = ['#b8d0ff','#8fb0ff','#6a8ec8','#5a6aa8','#ffb86b','#c0a050'];
   const c = colors[Math.abs([...name].reduce((a, ch) => a + ch.charCodeAt(0), 0)) % colors.length];
   return 'data:image/svg+xml,' + encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-      <rect width="100" height="100" fill="#151b30"/>
-      <text x="50" y="58" text-anchor="middle" font-size="40" font-weight="700" fill="${c}" font-family="Arial">${(name.replace('@','')[0] || '?').toUpperCase()}</text>
-    </svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#151b30"/><text x="50" y="58" text-anchor="middle" font-size="40" font-weight="700" fill="${c}" font-family="Arial">${(name.replace('@','')[0] || '?').toUpperCase()}</text></svg>`
   );
 }
 async function renderLeaderboard() {
@@ -1070,9 +1045,7 @@ async function renderLeaderboard() {
   }).join('');
 }
 
-/* ============================================================
-   МОДАЛКА ИГРЫ
-   ============================================================ */
+/* ИГРЫ */
 const GAMES = {
   dice: { icon: '🎲', title: 'Кубик', hint: 'Выигрыш ×5.5 при выпадении 6' },
   coinflip: { icon: '🪙', title: 'Монетка', hint: 'Выигрыш ×1.95 при Орле' },
@@ -1160,9 +1133,7 @@ function renderGameDisplay(gameId) {
   }
 }
 
-/* ============================================================
-   РАКЕТКА
-   ============================================================ */
+/* РАКЕТКА */
 let rocketState = null;
 function generateCrashPoint() {
   const r = Math.random();
@@ -1171,7 +1142,6 @@ function generateCrashPoint() {
   const raw = Math.pow((1 - ROCKET_HOUSE_EDGE) / u, 1 / ROCKET_ALPHA);
   return Math.max(1.00, Math.min(10000, Math.floor(raw * 100) / 100));
 }
-
 function loadRocketHistory() { try { return JSON.parse(localStorage.getItem(ROCKET_HISTORY_KEY) || '[]'); } catch (e) { return []; } }
 function saveRocketHistory(arr) { try { localStorage.setItem(ROCKET_HISTORY_KEY, JSON.stringify(arr.slice(-30))); } catch (e) {} }
 function renderRocketStage() {
@@ -1281,9 +1251,7 @@ function playRocket(stake) {
   }, 50);
 }
 
-/* ============================================================
-   МИНЫ
-   ============================================================ */
+/* МИНЫ */
 let minesState = null;
 function binom(n, k) {
   if (k < 0 || k > n) return 0; if (k === 0 || k === n) return 1;
@@ -1376,9 +1344,7 @@ function doMinesCashout() {
   renderLeaderboard();
 }
 
-/* ============================================================
-   ЗАПУСК ИГРЫ
-   ============================================================ */
+/* ЗАПУСК ИГРЫ */
 gmPlay.addEventListener('click', playModalGame);
 function playModalGame() {
   if (gameInProgress || !activeGame) return;
@@ -1398,7 +1364,6 @@ function playModalGame() {
   else if (activeGame === 'rocket') playRocket(stake);
   else if (activeGame === 'mines') playMines(stake);
 }
-
 function playDice(stake) {
   const dice = document.getElementById('diceEl');
   const roll = Math.floor(Math.random() * 6) + 1;
@@ -1504,9 +1469,7 @@ function playSlots(stake) {
   }, 1800);
 }
 
-/* ============================================================
-   КЕЙСЫ
-   ============================================================ */
+/* КЕЙСЫ */
 const CASES = [
   { id: 'starter', name: 'Стартовый', price: 10, icon: '🎄', tier: 'common', desc: 'Стартовый дроп',
     items: [{ n: '2', v: 2, w: 40, i: '❄', r: 'common' },{ n: '5', v: 5, w: 30, i: '✨', r: 'common' },{ n: '10', v: 10, w: 15, i: '💫', r: 'rare' },{ n: '20', v: 20, w: 10, i: '⭐', r: 'rare' },{ n: '50', v: 50, w: 5, i: '🎁', r: 'epic' }]
@@ -1677,9 +1640,7 @@ function openCase(id) {
 document.getElementById('closeCaseBtn').addEventListener('click', () => { document.getElementById('caseOverlay').classList.remove('open'); });
 document.getElementById('openAgainBtn').addEventListener('click', () => { if (currentCaseId) openCase(currentCaseId); });
 
-/* ============================================================
-   РЕФ
-   ============================================================ */
+/* РЕФ */
 document.getElementById('copyRef').addEventListener('click', () => {
   const f = document.getElementById('refField');
   f.select(); f.setSelectionRange(0, 99999);
@@ -1688,9 +1649,7 @@ document.getElementById('copyRef').addEventListener('click', () => {
   else { document.execCommand('copy'); done(); }
 });
 
-/* ============================================================
-   ТОСТ
-   ============================================================ */
+/* ТОСТ */
 let toastT = null;
 function toast(m) {
   const el = document.getElementById('toast');
@@ -1699,9 +1658,7 @@ function toast(m) {
   toastT = setTimeout(() => el.classList.remove('show'), 2400);
 }
 
-/* ============================================================
-   АДМИН
-   ============================================================ */
+/* АДМИН */
 const ADMIN_TABS = [
   { id: 'dashboard', label: '📊 Дашборд' },
   { id: 'give', label: '🎁 Раздача' }, 
@@ -1784,19 +1741,8 @@ function renderAdminDashboard(sec) {
 }
 window.adminGiveSelf = function(amt) { balance += amt; updateBalanceUI(); saveDB(); pushBalanceToServer(); toast(`+${amt} ★`); renderAdminPanel(); renderLeaderboard(); };
 window.adminResetSelf = function() { if (!confirm('Сбросить?')) return; balance = 0; updateBalanceUI(); saveDB(); pushBalanceToServer(); renderAdminPanel(); renderLeaderboard(); };
-window.adminUnbanSelf = function() { 
-  ADMIN_CONFIG.bannedPlayers = ADMIN_CONFIG.bannedPlayers.filter(id => id !== String(USER_ID)); 
-  saveAdminConfig(ADMIN_CONFIG); 
-  toast('Вы разбанены!'); 
-  renderAdminPanel(); 
-};
-window.adminUnbanAll = function() {
-  if (!confirm('Очистить весь бан-лист?')) return;
-  ADMIN_CONFIG.bannedPlayers = [];
-  saveAdminConfig(ADMIN_CONFIG);
-  toast('Бан-лист очищен!');
-  renderAdminPanel();
-};
+window.adminUnbanSelf = function() { ADMIN_CONFIG.bannedPlayers = ADMIN_CONFIG.bannedPlayers.filter(id => id !== String(USER_ID)); saveAdminConfig(ADMIN_CONFIG); toast('Вы разбанены!'); renderAdminPanel(); };
+window.adminUnbanAll = function() { if (!confirm('Очистить весь бан-лист?')) return; ADMIN_CONFIG.bannedPlayers = []; saveAdminConfig(ADMIN_CONFIG); toast('Бан-лист очищен!'); renderAdminPanel(); };
 
 function renderAdminGive(sec) {
   sec.innerHTML = `
@@ -1816,7 +1762,6 @@ function renderAdminGive(sec) {
       <div class="admin-row"><div class="ar-label" style="font-size:11px;">Это действие отправит уведомление в Telegram всем пользователям. Баланс на сервере обновится, в приложении подтянется автоматически.</div></div>
     </div>`;
 }
-
 window.adminGiveAll = async function() {
     const amount = parseFloat(document.getElementById('giveAmountInput').value);
     if (isNaN(amount) || amount <= 0) { toast('Введи корректное число'); return; }
@@ -1836,9 +1781,7 @@ window.adminGiveAll = async function() {
         } else {
             toast('Ошибка: ' + (data.error || 'Сервер не ответил'));
         }
-    } catch (e) {
-        toast('Ошибка соединения');
-    }
+    } catch (e) { toast('Ошибка соединения'); }
 };
 
 function renderAdminCases(sec) {
@@ -2007,16 +1950,11 @@ window.adminSetUsername = function(v) {
   applyUsernameToUI(); loadDB(); updateBalanceUI(); saveToPlayersTable(); renderLeaderboard(); apiRegister();
   toast('Юз сохранён'); renderAdminPanel();
 };
-window.adminResetLogin = function() {
-  if (!confirm('Сбросить?')) return;
-  localStorage.removeItem(JONO_USERNAME_KEY); jonoUsername = '';
-  toast('Сброшено, перезагрузка...'); setTimeout(() => location.reload(), 500);
-};
+window.adminResetLogin = function() { if (!confirm('Сбросить?')) return; localStorage.removeItem(JONO_USERNAME_KEY); jonoUsername = ''; toast('Сброшено, перезагрузка...'); setTimeout(() => location.reload(), 500); };
 window.adminExportDB = function() {
   const data = { adminConfig: ADMIN_CONFIG, players: getPlayersTable(), dropLog: loadDropLog() };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = `jonostars-${Date.now()}.json`; a.click(); toast('Скачано');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `jonostars-${Date.now()}.json`; a.click(); toast('Скачано');
 };
 window.adminImportDB = function(input) {
   const file = input.files && input.files[0]; if (!file) return;
@@ -2027,8 +1965,7 @@ window.adminImportDB = function(input) {
       if (data.adminConfig) { ADMIN_CONFIG = data.adminConfig; saveAdminConfig(ADMIN_CONFIG); }
       if (data.players) savePlayersTable(data.players);
       if (data.dropLog) saveDropLog(data.dropLog);
-      loadDB(); updateBalanceUI(); renderLeaderboard(); renderCases(); applyGameImages(); renderAdminPanel();
-      toast('Импорт ок');
+      loadDB(); updateBalanceUI(); renderLeaderboard(); renderCases(); applyGameImages(); renderAdminPanel(); toast('Импорт ок');
     } catch (err) { toast('Ошибка'); }
   };
   reader.readAsText(file);
@@ -2048,9 +1985,7 @@ function renderAdminLog(sec) {
 window.adminClearLog = function() { saveAdminLog([]); renderAdminPanel(); };
 window.adminSet = function(key, value) { ADMIN_CONFIG[key] = value; saveAdminConfig(ADMIN_CONFIG); toast('Сохранено'); };
 
-/* ============================================================
-   INIT
-   ============================================================ */
+/* INIT */
 renderCases();
 renderLeaderboard();
 initAdminPanel();
@@ -2062,4 +1997,4 @@ setInterval(() => {
 setInterval(() => { if (TG_ID || jonoUsername) apiRegister(); }, 120000);
 </script>
 </body>
-                                                                   </html>
+                                                  </html>
